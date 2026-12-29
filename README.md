@@ -91,7 +91,7 @@ No test proves a legal assistant is always right. These checks show where it is 
 |---|---|---|
 | Is the text complete? | `get_laws.py` compares the articles with the site's own index | Labour Law 74 of 74 |
 | Is each fact in the law? | `build.py` refuses a quote or amount that is not in the article | All pass |
-| Are tags missing? | `evals/check_data.py` looks for a topic's words in articles without that topic | 5 real gaps found and fixed, 1 left to look at |
+| Are tags missing? | `evals/check_data.py` looks for a topic's words in articles without that topic | 6 real gaps found and fixed, 1 left to look at |
 | Does the database answer correctly? | 17 exam answers are read straight from the database | 17 of 17 |
 | Does search find the article? | `evals/score_search.py`, 28 questions | Table below |
 | Does the AI answer correctly? | `evals/score_answers.py`, 49 questions | Not run yet: there is no agent |
