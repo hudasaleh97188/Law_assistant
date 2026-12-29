@@ -102,14 +102,15 @@ RETURNS TABLE(item_id int, law_id int, number text, heading text, score real) LA
      FROM (SELECT ar_question(q) AS x) y) t
   WHERE a.words @@ t.q ORDER BY 5 DESC, 1 LIMIT k $$;
 
--- Search by words AND meaning together. An article that is high on either list comes near the top (reciprocal rank fusion).
+-- Search by meaning first, then add what only the words found. The two lists are kept apart on purpose: on the Labour Law
+-- exam, meaning alone found 13 of 13 everyday questions, and blending the ranks (reciprocal rank fusion) dropped that to 7.
 CREATE FUNCTION search_articles(q text, v vector DEFAULT NULL, k int DEFAULT 5, d date DEFAULT current_date)
-RETURNS TABLE(item_id int, law_id int, number text, heading text, by_words bigint, by_meaning bigint, score numeric) LANGUAGE sql STABLE AS $$
-  WITH w AS (SELECT s.item_id, row_number() OVER (ORDER BY s.score DESC, s.item_id) r FROM search_words(q, 50, d) s),
-       m AS (SELECT a.item_id, row_number() OVER (ORDER BY a.meaning <=> v, a.item_id) r FROM articles_on(d) a
-             WHERE v IS NOT NULL AND a.meaning IS NOT NULL ORDER BY a.meaning <=> v LIMIT 50)
-  SELECT a.item_id, a.law_id, a.number, a.heading, w.r, m.r, round(coalesce(1.0/(60+w.r),0) + coalesce(1.0/(60+m.r),0), 5)
-  FROM w FULL JOIN m USING(item_id) JOIN article a USING(item_id) ORDER BY 7 DESC, 1 LIMIT k $$;
+RETURNS TABLE(item_id int, law_id int, number text, heading text, found_by text, place bigint) LANGUAGE sql STABLE AS $$
+  WITH m AS (SELECT a.item_id, row_number() OVER (ORDER BY a.meaning <=> v, a.item_id) r FROM articles_on(d) a
+             WHERE v IS NOT NULL AND a.meaning IS NOT NULL ORDER BY a.meaning <=> v LIMIT k),
+       w AS (SELECT s.item_id, row_number() OVER (ORDER BY s.score DESC, s.item_id) r FROM search_words(q, CASE WHEN v IS NULL THEN k ELSE 3 END, d) s)
+  SELECT a.item_id, a.law_id, a.number, a.heading, CASE WHEN m.r IS NULL THEN 'words' WHEN w.r IS NULL THEN 'meaning' ELSE 'both' END, coalesce(m.r, k + w.r)
+  FROM m FULL JOIN w USING(item_id) JOIN article a USING(item_id) ORDER BY 6 $$;
 
 -- From the user's word to an approved topic.
 CREATE FUNCTION find_topic(term text) RETURNS TABLE(topic text, name_ar text, name_en text) LANGUAGE sql STABLE AS $$

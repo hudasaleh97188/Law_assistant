@@ -1,0 +1,172 @@
+"""Ask the law assistant.
+
+  python agent.py --db "host=localhost user=law_agent password=read-only dbname=postgres" "كم يوم إجازتي السنوية؟"
+  python agent.py --db "..." --exam answers.jsonl        answers every exam question, for evals/score_answers.py
+
+One LLM, three tools, one database. It works with any service that speaks the OpenAI chat format. Set three variables first:
+  LLM_BASE_URL   for example https://openrouter.ai/api/v1
+  LLM_API_KEY    your key
+  LLM_MODEL      a model that can call tools
+
+The model never has the last word: before an answer is shown, plain code checks that every cited article exists, is in force
+and really contains the quoted words. An answer that fails goes back to the model, and is withheld if it cannot be fixed.
+"""
+import argparse, json, os, re, sys
+from datetime import date
+from pathlib import Path
+from build import HERE, one_line
+
+STEPS, FIXES, ROWS = 8, 2, 100
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+PROMPT = """You answer questions about UAE federal law, only from the database behind your tools. Today is {today}.
+Laws loaded: {laws}
+
+HOW TO WORK
+- Counts, complete lists, penalties, dates, links between laws: use `query`. Never count or add up yourself.
+- A situation described in everyday words: use `search`, or pick topics from the list below and call articles_about in `query`. You can do both, in any order.
+- Before you say that the law does not contain something: use `check_every_article`.
+- When you have what you need, call `answer`. Cite the item_id of every article the answer rests on, with a quote copied word for word from its text.
+- If the law does not say, or leaves it to a regulation that is not loaded, or only today's text is stored and the question is about an earlier one: found = false, and say why. Never fill a gap from your own knowledge.
+- Answer in the language of the question, short, with numbers as digits.
+
+DATABASE (PostgreSQL, read only)
+law(law_id, type, number, year, title_ar, title_en, issued, effective, repealed_on, in_corpus)
+article(item_id, law_id, scope 'law'|'issuing_decree', number text, section_path, heading, body, amended, see_regulation)
+penalty(item_id, clause, punishes, kind 'fine'|'prison'|'closure'|'total_cap'|'other', min_aed, max_aed, min_months, max_months, per_worker, quote)
+   A fine is for one violation. total_cap is the most that several violations can add up to.
+definition(item_id, term, meaning)
+law_link(from_law, relation 'amends'|'repeals'|'partially_repeals'|'supersedes'|'implements'|'suspends'|'refers_to', to_law, from_item, effective, quote)
+article_change(by_law, action, old_item, new_item, effective)      article_cites(from_item, to_item)
+law_totals(law_id, title, law_articles, decree_articles)           link_problems(what, problem): texts whose history is not complete
+articles_on(date)            the articles in force on a date. Use it instead of `article` for anything about the law as it stands.
+articles_about('topic', date)   every article under a topic: item_id, law_id, number, heading, is_main, quote.
+   is_main = the article is about the topic. Otherwise only the quoted clause touches it.
+
+TOPICS (key: Arabic / English). A topic includes the ones indented under it.
+{topics}"""
+
+def tool(name, about, **props):
+    return {"type": "function", "function": {"name": name, "description": about, "parameters": {"type": "object", "properties": props, "required": list(props)}}}
+TEXT = {"type": "string"}
+TOOLS = [
+    tool("query", "Run one read-only SQL SELECT on the database.", sql=TEXT),
+    tool("search", "Find articles by meaning and by words. Returns the best few with their text. Not a complete list, so never count with it.", text=TEXT),
+    tool("check_every_article", "Read every article in force, one by one, for a subject. Slow. Use it before saying that something is not in the law.", subject=TEXT),
+    tool("answer", "Give the final answer.", found={"type": "boolean", "description": "false if the law does not say or the text is not here"}, answer=TEXT,
+         citations={"type": "array", "items": {"type": "object", "properties": {"item_id": {"type": "integer"}, "quote": TEXT}, "required": ["item_id", "quote"]}})]
+
+class Assistant:
+    def __init__(self, db, show=False):
+        import psycopg, yaml
+        from openai import OpenAI
+        self.con = psycopg.connect(db, autocommit=True); self.show = show
+        can_write, boss = self.con.execute("SELECT has_table_privilege('article','INSERT,UPDATE,DELETE'), (SELECT rolsuper FROM pg_roles WHERE rolname=current_user)").fetchone()
+        if can_write or boss: sys.exit("Log in as law_agent. This user can change the database, and the model must not be able to.")
+        self.llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ.get("LLM_API_KEY", "none"), timeout=1800); self.model = os.environ["LLM_MODEL"]
+        laws = self.con.execute("SELECT law_id, type, number, year, coalesce(title_ar,''), coalesce(title_en,'') FROM law WHERE in_corpus ORDER BY 1").fetchall()
+        def tree(t, depth=0):
+            for key, v in t.items(): yield f"{'  ' * depth}{key}: {v['ar']} / {v['en']}"; yield from tree(v.get("under", {}), depth + 1)
+        self.system = PROMPT.format(today=date.today(), laws="; ".join(f"{t} {n}/{y} {ar} {en} (law_id {i})" for i, t, n, y, ar, en in laws),
+                                    topics="\n".join(tree(yaml.safe_load((HERE / "topics.yaml").read_text(encoding="utf-8")))))
+        self.encoder = None
+
+    # ── The three tools ──
+    def query(self, sql):
+        sql = sql.strip().rstrip(";")
+        if not re.match(r"(?is)^(select|with)\b", sql): return "Only one SELECT is allowed."
+        cur = self.con.execute(f"SELECT * FROM ({sql}\n) AS q LIMIT {ROWS + 1}", prepare=True)          # prepared: PostgreSQL then refuses a second statement
+        rows, names = cur.fetchall(), [c.name for c in cur.description]
+        out = "\n".join([" | ".join(names)] + [" | ".join("" if v is None else str(v) for v in r) for r in rows[:ROWS]])
+        return out + (f"\n(more than {ROWS} rows: only the first {ROWS} are shown, so count with SQL)" if len(rows) > ROWS else "" if rows else "\n(no rows)")
+
+    def search(self, text):
+        if self.encoder is None:
+            from sentence_transformers import SentenceTransformer
+            self.encoder = SentenceTransformer(os.environ.get("EMBED_MODEL", "BAAI/bge-m3"), model_kwargs={"dtype": "float16"})   # must be the model that made the stored vectors; half precision needs half the memory
+        v = "[" + ",".join(f"{x:.6f}" for x in self.encoder.encode_query([text], normalize_embeddings=True)[0]) + "]"
+        rows = self.con.execute("""SELECT s.item_id, s.law_id, a.heading, a.body FROM search_articles(%s, %s::vector) s JOIN article a USING(item_id) ORDER BY s.place""", (text, v)).fetchall()
+        return "\n\n".join(f"item_id {i} | law_id {l} | {one_line(h)}\n{one_line(b)[:1500]}{' … (cut: read the rest with query)' if len(one_line(b)) > 1500 else ''}" for i, l, h, b in rows) or "Nothing found."
+
+    def check_every_article(self, subject):
+        rows = self.con.execute("SELECT item_id, heading, body FROM articles_on() ORDER BY law_id, position").fetchall(); hits = []
+        batch, size, batches = [], 0, []
+        for r in rows:
+            if batch and size + len(r[2]) > 9000: batches.append(batch); batch, size = [], 0
+            batch.append(r); size += len(r[2])
+        for b in batches + [batch]:
+            text = "\n\n".join(f"[{i}] {one_line(h)}\n{one_line(t)}" for i, h, t in b)
+            r = self.llm.chat.completions.create(model=self.model, temperature=0, messages=[{"role": "user", "content":
+                f"{text}\n\nWhich of these articles say something about: {subject}\nReply with their numbers in square brackets only, or NONE."}])
+            said = re.sub(r"(?s)<think>.*?</think>", "", r.choices[0].message.content or ""); hits += [x for x in b if str(x[0]) in re.findall(r"\d+", said)]
+        found = "\n\n".join(f"item_id {i} | {one_line(h)}\n{one_line(t)[:800]}" for i, h, t in hits) or "None of them."
+        return f"All {len(rows)} articles in force were read, in {len({*self.con.execute('SELECT law_id FROM articles_on()').fetchall()})} law(s). About this subject:\n{found}"
+
+    # ── The check that no model can skip ──
+    def problems(self, a, used):
+        out = []
+        if not a.get("found") and not set(used) & {"query", "search", "check_every_article"}: out.append("You said it is not there without looking. Use a tool first.")
+        for c in a.get("citations") or []:
+            row = self.con.execute("SELECT body FROM articles_on() WHERE item_id=%s", (c.get("item_id"),)).fetchone()
+            if not row: out.append(f"item_id {c.get('item_id')} is not an article in force. Use the item_id from a tool result, not the article number.")
+            elif not one_line(c.get("quote")) or one_line(c["quote"]) not in one_line(row[0]): out.append(f"The quote for item_id {c['item_id']} is not in that article. Copy the words exactly.")
+        if a.get("found") and not a.get("citations"): out.append("An answer needs at least one citation. For a count or a list, cite the articles counted.")
+        return out
+
+    def ask(self, question):
+        messages, fixes, used = [{"role": "system", "content": self.system}, {"role": "user", "content": question}], 0, []
+        for step in range(STEPS):
+            last = step == STEPS - 1
+            r = self.llm.chat.completions.create(model=self.model, temperature=0, messages=messages, tools=TOOLS,
+                                                 tool_choice={"type": "function", "function": {"name": "answer"}} if last else "auto")
+            m = r.choices[0].message; messages.append(m.model_dump(exclude_none=True))
+            if not m.tool_calls: messages.append({"role": "user", "content": "Use the tools. Give the final answer with the `answer` tool."}); continue
+            for call in m.tool_calls:
+                name = call.function.name
+                try:
+                    args = json.loads(call.function.arguments)
+                    if name == "answer":
+                        bad = self.problems(args, used)
+                        if not bad: return self.finish(args, used)
+                        fixes += 1; result = "Not accepted:\n" + "\n".join(bad)
+                        if fixes > FIXES: return self.withheld(used, bad)
+                    else: result = getattr(self, name)(**args) if name in ("query", "search", "check_every_article") else f"There is no tool {name}."
+                except Exception as e: result = f"Error: {str(e).splitlines()[0]}"
+                used.append(name)
+                if self.show: print(f"  [{step + 1}] {name}: {call.function.arguments[:300]}\n      -> {one_line(result)[:200]}", file=sys.stderr)
+                messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+        return self.withheld(used, ["no answer within the step limit"])
+
+    def withheld(self, used, why):
+        return {"found": False, "withheld": why, "answer": "I could not give an answer that passes the check against the law text.", "articles": [], "quotes": {}, "used": used}
+
+    def finish(self, a, used):
+        out = {"found": bool(a.get("found")), "answer": a.get("answer", ""), "articles": [], "quotes": {}, "sources": [], "notes": [], "used": used}
+        for c in a.get("citations") or []:
+            no, law, reg, lid = self.con.execute("""SELECT a.number, concat_ws(' ', l.type, l.number||'/'||l.year), a.see_regulation, l.law_id FROM article a JOIN law l USING(law_id) WHERE item_id=%s""", (c["item_id"],)).fetchone()
+            out["articles"].append(int(no) if no.isdigit() else no); out["quotes"][no] = c["quote"]; out["sources"].append(f"{law}, Article {no}: {one_line(c['quote'])}")
+            if reg:
+                r = self.con.execute("SELECT concat_ws(' ', type, number||'/'||year) FROM law_link JOIN law ON law_id=from_law WHERE relation='implements' AND to_law=%s", (lid,)).fetchone()
+                out["notes"].append(f"Article {no} leaves details to the executive regulation" + (f" ({r[0]})." if r else ", which is not loaded yet."))
+        return out
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("question", nargs="?"); p.add_argument("--db", required=True); p.add_argument("--exam", help="answer the whole exam and save it to this file")
+    p.add_argument("--only", help="with --exam: only these question ids, separated by commas"); p.add_argument("--show", action="store_true", help="show each step"); a = p.parse_args()
+    me = Assistant(a.db, a.show)
+    if a.exam:
+        import yaml
+        for q in yaml.safe_load((HERE / "evals/questions.yaml").read_text(encoding="utf-8"))["questions"]:
+            if a.only and q["id"] not in a.only.split(","): continue
+            x = me.ask(q["ask"]); print(q["id"], "->", "withheld: " + x["withheld"][0] if "withheld" in x else x["answer"][:120])
+            with open(a.exam, "a", encoding="utf-8") as f: f.write(json.dumps({"id": q["id"], **x}, ensure_ascii=False) + "\n")
+        return
+    if not a.question: p.error("write a question, or use --exam")
+    x = me.ask(a.question); print("\n" + x["answer"] + "\n")
+    for s in x.get("sources", []): print("  •", s)
+    for n in dict.fromkeys(x.get("notes", [])): print("  Note:", n)
+    print("\nThis is information from the law text, not legal advice.")
+
+if __name__ == "__main__":
+    main()

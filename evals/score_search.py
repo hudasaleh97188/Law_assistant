@@ -1,6 +1,6 @@
 """How often does search find the right article?   python evals/score_search.py --db "..." [--vectors bge-m3]
 
-Side by side: words only, meaning only, both together (found = the right article is in the first 5), and the topic list
+Side by side: words only and meaning only (found = the right article is in the first 5), what the agent's search returns, and the topic list
 (found = the right article is somewhere under the topic; this assumes the AI picks the topic written in questions.yaml).
 """
 import argparse, sys
@@ -21,7 +21,7 @@ print("vectors:", name or "none, so only word search is scored", "(TEST ONLY: co
 ways = {"words": "SELECT number, law_id FROM search_words(%(q)s, 5)"}
 if vec:
     ways["meaning"] = "SELECT number, law_id FROM articles_on() WHERE meaning IS NOT NULL ORDER BY meaning <=> %(v)s::vector LIMIT 5"
-    ways["both"] = "SELECT number, law_id FROM search_articles(%(q)s, %(v)s::vector, 5)"
+    ways["agent"] = "SELECT number, law_id FROM search_articles(%(q)s, %(v)s::vector, 5)"      # what the agent gets: 5 by meaning, plus up to 3 by words
 ways["topic"] = "SELECT number, law_id FROM articles_about(%(t)s)"      # the whole list under the topic, not a first 5
 hits = {w: {"easy": 0, "hard": 0} for w in ways}; total = {"easy": 0, "hard": 0}
 exam = yaml.safe_load((HERE / "evals/questions.yaml").read_text(encoding="utf-8"))

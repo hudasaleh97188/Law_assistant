@@ -80,9 +80,10 @@ def numbers(text):
     return {int(re.sub(r"[.,٬]", "", n)) for n in re.findall(r"\d{1,3}(?:[.,٬]\d{3})+|\d+", text.translate(DIGITS))}
 
 def main():
-    import psycopg, yaml
+    import psycopg, psycopg.sql, yaml
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--db", required=True); p.add_argument("--vectors", help="which file in vectors/ to load, e.g. bge-m3")
+    p.add_argument("--db", required=True); p.add_argument("--agent-password", default="read-only", help="for the agent's read-only login, law_agent")
+    p.add_argument("--vectors", help="which file in vectors/ to load, e.g. bge-m3")
     a = p.parse_args()
     names = {int(r["law_id"]): r for r in csv.DictReader(open(HERE / "laws_30.csv", encoding="utf-8"))}
     laws = read_laws(); arts = list(articles(laws))
@@ -93,6 +94,8 @@ def main():
     if tables and "article_topic" not in tables: fail(f"this database already holds something else ({', '.join(sorted(tables)[:3])}). Give build.py an empty one.")
     cur.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
     cur.execute((HERE / "ontology.sql").read_text(encoding="utf-8"))
+
+    cur.execute(psycopg.sql.SQL("ALTER ROLE law_agent PASSWORD {}").format(psycopg.sql.Literal(a.agent_password)))
 
     # 1. Laws, articles and definitions: plain code, no AI.
     for lid, law in laws.items():
