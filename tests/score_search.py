@@ -1,0 +1,36 @@
+"""How often does search find the right article?   python tests/score_search.py --db "..." [--vectors bge-m3]
+
+Side by side: words only, meaning only, both together (found = the right article is in the first 5), and the topic list
+(found = the right article is somewhere under the topic; this assumes the AI picks the topic written in questions.yaml).
+"""
+import argparse, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent)); sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+import psycopg, yaml
+from build import HERE, fingerprint
+
+p = argparse.ArgumentParser(); p.add_argument("--db", required=True); p.add_argument("--vectors"); a = p.parse_args()
+con = psycopg.connect(a.db); vec, name = {}, None
+files = sorted((HERE / "vectors").glob((a.vectors or "*") + ".npz"))
+if len(files) > 1: sys.exit("more than one file in vectors/: choose one with --vectors")
+if files:
+    import numpy as np
+    name = files[0].stem
+    with np.load(files[0]) as z: vec = dict(zip(z["keys"].tolist(), z["vectors"]))
+print("vectors:", name or "none, so only word search is scored", "(TEST ONLY: compares spelling, not meaning)" if name == "letters" else "")
+ways = {"words": "SELECT number, law_id FROM search_words(%(q)s, 5)"}
+if vec:
+    ways["meaning"] = "SELECT number, law_id FROM articles_on() WHERE meaning IS NOT NULL ORDER BY meaning <=> %(v)s::vector LIMIT 5"
+    ways["both"] = "SELECT number, law_id FROM search_articles(%(q)s, %(v)s::vector, 5)"
+ways["topic"] = "SELECT number, law_id FROM articles_about(%(t)s)"      # the whole list under the topic, not a first 5
+hits = {w: {"easy": 0, "hard": 0} for w in ways}; total = {"easy": 0, "hard": 0}
+for q in yaml.safe_load((HERE / "tests/questions.yaml").read_text(encoding="utf-8")):
+    level = q.get("words", "easy"); total[level] += 1; line = []
+    v = vec.get("q:" + fingerprint(q["ask"])); v = None if v is None else "[" + ",".join(f"{n:.5f}" for n in v) + "]"
+    if vec and v is None: sys.exit("this question has no vector yet, run embed.py again: " + q["ask"])
+    for w, sql in ways.items():
+        found = con.execute(sql, {"q": q["ask"], "v": v, "t": q["topic"]}).fetchall()
+        rank = next((i for i, (no, law) in enumerate(found, 1) if law == q["law"] and no in q["article"]), None)
+        hits[w][level] += rank is not None; line.append(f"{w}: {rank or '-'}")
+    print(f"  {'  '.join(line):40} article {'/'.join(q['article']):7} {q['ask']}")
+for w in ways: print(f"{w:8} uses the law's words: {hits[w]['easy']}/{total['easy']}   everyday words: {hits[w]['hard']}/{total['hard']}")

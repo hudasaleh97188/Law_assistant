@@ -1,0 +1,31 @@
+law_id,cluster,type,number,year,title_en
+1541,Labour,Federal Decree-Law,33,2021,Regulating Labour Relations
+1547,Labour,Cabinet Resolution,1,2022,Executive Regulations of the Labour Law
+1559,Labour,Cabinet Resolution,33,2022,Work Injuries and Occupational Diseases
+1658,Labour,Cabinet Resolution,46,2022,Collective Labour Disputes Committee
+4011,Civil and procedure,Federal Decree-Law,25,2025,Civil Transactions Law
+1602,Civil and procedure,Federal Decree-Law,42,2022,Civil Procedure Code
+1609,Civil and procedure,Federal Decree-Law,38,2022,Criminal Procedures Law
+1454,Civil and procedure,Federal Law,14,2020,Protection of Witnesses
+1529,Criminal,Federal Decree-Law,31,2021,Crimes and Penalties Law
+1526,Criminal,Federal Decree-Law,34,2021,Rumours and Cybercrimes
+1540,Criminal,Federal Decree-Law,30,2021,Narcotics and Psychotropic Substances
+2127,Criminal,Federal Decree-Law,24,2023,Human Trafficking
+2131,Criminal,Federal Decree-Law,34,2023,"Discrimination, Hatred and Extremism"
+1618,Family and child,Federal Law,6,2022,Juvenile Delinquents
+1176,Family and child,Federal Law,3,2016,Child Rights Law (Wadeema)
+2580,Family and child,Federal Decree-Law,,2024,Protection Against Domestic Violence
+3912,Family and child,Federal Decree-Law,26,2025,Child Digital Safety
+1542,Business,Federal Decree-Law,32,2021,Commercial Companies
+1532,Business,Federal Decree-Law,37,2021,Commercial Register
+1455,Business,Federal Law,15,2020,Consumer Protection
+1071,Business,Federal Law,10,2018,Product Safety
+3314,Business,Federal Decree-Law,10,2025,Anti-Money Laundering
+3284,Business,Federal Decree-Law,6,2025,"Central Bank, Financial Institutions and Insurance"
+1161,Food and agriculture,Federal Law,10,2015,Food Safety
+1160,Food and agriculture,Cabinet Resolution,26,2017,Executive Regulations of the Food Safety Law
+3995,Food and agriculture,Federal Law,7,2025,Agricultural Quarantine
+4000,Food and agriculture,Federal Law,6,2025,Veterinary Quarantine
+3942,Food and agriculture,Federal Decree-Law,21,2025,Veterinary Medical Products and Pharmacies
+1972,Data and AI,Federal Decree-Law,45,2021,Personal Data Protection
+4670,Data and AI,Federal Decree-Law,7,2026,AI Systems in Federal Entities

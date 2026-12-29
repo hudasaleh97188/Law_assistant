@@ -1,0 +1,233 @@
+# The approved list of legal topics. The indentation is the tree: a topic covers everything under it.
+#
+# A topic belongs here only if someone would ask to LIST or COUNT it, or if several articles deal with it.
+# Anything smaller (keeping a passport, an experience certificate) is found by search, not by a topic.
+#
+# key:
+#   ar / en : the name          means : what belongs here, and what does not
+#   also    : other words people use for it          under : narrower topics
+
+general:
+  ar: أحكام مشتركة بين القوانين
+  en: Provisions common to all laws
+  means: Parts that almost every law has. This branch is reused for every law, not only the Labour Law.
+  under:
+    definitions:
+      {ar: التعريفات, en: Definitions, means: "The article that defines the law's terms."}
+    objectives:
+      {ar: الأهداف, en: Objectives, means: "What the law says it is for."}
+    scope:
+      {ar: نطاق السريان, en: Scope, also: [على من يسري القانون, الفئات المستثناة], means: "Who and what the law applies to, and who is left out."}
+    language:
+      {ar: اللغة المعتمدة, en: Official language, means: "Which language records and contracts must use and which text prevails."}
+    counting_periods:
+      {ar: حساب المدد والمواعيد, en: Counting periods, means: "How days, months and years are counted."}
+    claim_time_limit:
+      ar: مدة سماع الدعوى
+      en: Time limit for claims
+      also: [التقادم, سقوط الحق, عدم سماع الدعوى, limitation period]
+      means: How long someone has before a court will no longer hear the claim. Not notice periods.
+    court_fees:
+      {ar: الرسوم القضائية, en: Court fees, also: [الإعفاء من الرسوم], means: "Fees for going to court and who is exempt."}
+    decision_appeals:
+      {ar: التظلم من القرارات, en: Grievances against decisions, also: [الاعتراض], means: "Challenging a decision of a ministry or of an employer's disciplinary body."}
+    authority_powers:
+      {ar: اختصاصات الجهات, en: Powers of authorities, means: "What the Cabinet or a ministry is allowed to decide under the law."}
+    inspection:
+      {ar: التفتيش والضبط القضائي, en: Inspection and enforcement, also: [الضبطية القضائية], means: "Officials who inspect and record violations."}
+    penalties:
+      ar: العقوبات
+      en: Penalties
+      also: [الغرامات, غرامة, الحبس, المخالفات, fines]
+      means: Criminal or financial punishment set by the law. Not an employer's own disciplinary measures.
+      under:
+        repeat_offence:
+          {ar: العود, en: Repeat offence, also: [تكرار المخالفة], means: "A heavier punishment for doing it again."}
+        settlement:
+          {ar: الصلح الجزائي, en: Settlement of an offence, also: [التصالح], means: "Paying to end a criminal case. Not friendly settlement of a labour dispute."}
+    transition:
+      {ar: توفيق الأوضاع, en: Transition from the old law, means: "What happens to contracts and situations that began under the earlier law."}
+    executive_regulation:
+      {ar: إصدار اللائحة التنفيذية, en: Issuing the executive regulation, means: "The article that orders the executive regulation to be issued. Not every article that mentions it."}
+    repeals:
+      {ar: الإلغاءات, en: Repeals, means: "Earlier laws or rules that the law cancels."}
+    entry_into_force:
+      {ar: النشر والنفاذ, en: Publication and entry into force, means: "When the law is published and starts to apply."}
+
+labour:
+  ar: علاقات العمل
+  en: Employment
+  also: [قانون العمل, العمال]
+  means: The relationship between a private-sector employer and a worker.
+  under:
+    recruitment:
+      ar: الاستقدام والتشغيل
+      en: Recruitment
+      means: Bringing in and hiring workers.
+      under:
+        work_permit:
+          {ar: تصريح العمل, en: Work permit, also: [رخصة العمل, labour card], means: "Permission from the Ministry to work or to employ."}
+        work_permit_ban:
+          {ar: الحرمان من تصريح العمل, en: Ban on a new work permit, also: [الحظر, الباند, labour ban], means: "A period in which a worker may not get a new permit."}
+        juveniles:
+          {ar: تشغيل الأحداث, en: Employing juveniles, also: [عمالة الأطفال, القاصر], means: "Work by people aged 15 to 18."}
+        emiratisation:
+          {ar: مشاركة المواطنين في سوق العمل, en: Emiratisation, also: [التوطين, التوطين الصوري], means: "Hiring UAE citizens, including sham hiring."}
+        disability:
+          {ar: أصحاب الهمم, en: People of determination, also: [ذوو الإعاقة, الإعاقة], means: "Rules on disability at work."}
+    contract:
+      ar: عقد العمل
+      en: Employment contract
+      means: Making, changing and carrying on the contract. Ending it is under termination.
+      under:
+        contract_form:
+          {ar: إبرام العقد ومدته, en: Form and length of the contract, also: [العقد محدد المدة, تجديد العقد], means: "Copies, proof, fixed term, renewal and extension."}
+        work_patterns:
+          ar: أنماط العمل
+          en: Work patterns
+          means: Full-time, part-time, temporary, flexible and other patterns.
+          under:
+            part_time:
+              {ar: العمل بغير الدوام الكامل, en: Work other than full-time, also: [الدوام الجزئي, العمل المؤقت, العمل المرن], means: "Rules only for part-time, temporary or flexible work."}
+            remote_work:
+              {ar: العمل عن بعد, en: Remote work, also: [العمل من المنزل, work from home], means: "Working away from the workplace."}
+        probation:
+          {ar: فترة التجربة, en: Probation, also: [فترة الاختبار, تحت التجربة], means: "Rules for the trial period."}
+        non_compete:
+          {ar: شرط عدم المنافسة, en: Non-compete clause, also: [المنافسة], means: "Limits on working for a competitor after the contract ends."}
+        other_work:
+          {ar: تكليف العامل بعمل آخر, en: Assigning different work, also: [تغيير طبيعة العمل], means: "Giving the worker work that was not agreed."}
+        outsourcing:
+          {ar: تعهيد الأعمال, en: Outsourcing, also: [المقاول من الباطن], means: "Giving part of the work to another employer."}
+        business_transfer:
+          {ar: تغيير شكل المنشأة, en: Change of the business, also: [بيع الشركة, تغيير المالك], means: "What happens to contracts when the business changes owner or legal form."}
+        service_period:
+          {ar: احتساب مدة الخدمة, en: Counting the length of service, also: [الخدمة المستمرة], means: "Which periods count, or do not count, as service."}
+    rights_duties:
+      ar: الحقوق والالتزامات
+      en: Rights and duties
+      means: General duties on both sides and basic protections.
+      under:
+        employer_duties:
+          {ar: التزامات صاحب العمل, en: Employer's duties, also: [واجبات صاحب العمل], means: "The general list of what an employer must do."}
+        worker_duties:
+          {ar: التزامات العامل, en: Worker's duties, also: [واجبات العامل], means: "The general list of what a worker must do."}
+        equality:
+          {ar: المساواة وعدم التمييز, en: Equality and non-discrimination, also: [التمييز], means: "Bans on discrimination and equal pay."}
+        women:
+          {ar: المرأة العاملة, en: Women at work, also: [الحمل, النساء], means: "Rules that protect women at work."}
+        forced_work_harassment:
+          {ar: العمل الجبري والتحرش, en: Forced labour and harassment, also: [التنمر, العنف, الإهانة, الاعتداء], means: "Forced work, harassment, bullying and violence."}
+        work_secrets:
+          {ar: أسرار العمل, en: Work secrets, also: [السرية, إفشاء الأسرار, confidentiality], means: "Keeping the employer's information secret."}
+        housing:
+          {ar: سكن العامل, en: Worker's housing, also: [بدل السكن, السكن العمالي], means: "Providing housing and leaving it."}
+        minimum_rights:
+          {ar: الحد الأدنى للحقوق وبطلان التنازل, en: Minimum rights and void waivers, also: [التنازل عن الحقوق, الإبراء], means: "The law is a minimum and rights cannot be signed away."}
+    hours:
+      ar: ساعات العمل والراحة
+      en: Working hours and rest
+      also: [الدوام]
+      means: How long and when people work.
+      under:
+        normal_hours:
+          {ar: ساعات العمل العادية, en: Normal hours, also: [ساعات رمضان], means: "The daily and weekly maximum and who is exempt."}
+        breaks:
+          {ar: فترات الراحة خلال اليوم, en: Breaks, also: [استراحة], means: "Breaks during the working day."}
+        overtime:
+          {ar: العمل الإضافي, en: Overtime, also: [الساعات الإضافية, الأوفرتايم], means: "Work beyond normal hours and its pay."}
+        weekly_rest:
+          {ar: الراحة الأسبوعية, en: Weekly rest, also: [يوم الإجازة الأسبوعي, الويكند], means: "The weekly day off and working on it."}
+    wages:
+      ar: الأجور
+      en: Wages
+      also: [الراتب, الرواتب, المعاش, salary]
+      means: Setting, paying and protecting wages.
+      under:
+        wage_payment:
+          {ar: تحديد الأجر وسداده, en: Setting and paying wages, also: [تأخر الراتب, عدم دفع الراتب], means: "Amount, currency, due dates and pay when the worker is ready to work but gets none."}
+        pay_types:
+          {ar: الأجر بالقطعة أو اليومي أو الشهري, en: Pay types, also: [المياومة], means: "Calculating piece pay and moving between pay types."}
+        wage_deductions:
+          {ar: الخصم من الأجر, en: Deductions from wages, also: [الاستقطاع, الاقتطاع, خصم الراتب], means: "When and how much an employer may deduct."}
+        minimum_wage:
+          {ar: الحد الأدنى للأجور, en: Minimum wage, means: "Who sets a minimum wage."}
+    leave:
+      ar: الإجازات
+      en: Leave
+      also: [إجازة, عطلة]
+      means: Permitted time away from work, paid or not. Public holidays are counted here because the law calls them leave.
+      under:
+        public_holidays:
+          {ar: العطلات الرسمية, en: Public holidays, also: [الأعياد], means: "Official holidays and working on them."}
+        annual_leave:
+          {ar: الإجازة السنوية, en: Annual leave, also: [رصيد الإجازات, vacation], means: "Yearly paid leave and its balance."}
+        maternity_leave:
+          {ar: إجازة الوضع, en: Maternity leave, also: [إجازة الأمومة, إجازة الولادة], means: "Leave around a birth and nursing breaks."}
+        parental_leave:
+          {ar: الإجازة الوالدية, en: Parental leave, also: [إجازة الأبوة], means: "Leave for a father or mother to look after a newborn."}
+        sick_leave:
+          {ar: الإجازة المرضية, en: Sick leave, also: [المرض], means: "Leave for illness that is not a work injury."}
+        bereavement_leave:
+          {ar: إجازة الحداد, en: Bereavement leave, also: [إجازة الوفاة], means: "Leave after a relative dies."}
+        study_leave:
+          {ar: الإجازة الدراسية, en: Study leave, also: [إجازة الامتحانات], means: "Leave to sit exams."}
+        national_service_leave:
+          {ar: إجازة الخدمة الوطنية, en: National service leave, means: "Leave for national or reserve service."}
+        unpaid_leave:
+          {ar: الإجازة بدون أجر, en: Unpaid leave, also: [إجازة بدون راتب], means: "Extra leave without pay by agreement."}
+    health_safety:
+      ar: السلامة وإصابات العمل
+      en: Safety and work injuries
+      means: Preventing harm at work and paying for it.
+      under:
+        safety:
+          {ar: السلامة والصحة المهنية, en: Occupational safety, also: [بيئة العمل الآمنة], means: "Duties to prevent injury and illness."}
+        work_injury:
+          {ar: إصابات العمل وأمراض المهنة, en: Work injury and disease, also: [تعويض الإصابة, حادث عمل], means: "Treatment and compensation after an injury or work disease."}
+    discipline:
+      ar: الجزاءات التأديبية
+      en: Disciplinary measures
+      also: [العقوبات التأديبية, لفت النظر, الإنذار الخطي]
+      means: What an employer may do to a worker who breaks the rules. Not penalties set by a court.
+      under:
+        work_suspension:
+          {ar: الوقف عن العمل, en: Suspension from work, also: [الإيقاف المؤقت], means: "Keeping a worker away from work during an investigation or as a measure."}
+    termination:
+      ar: انتهاء عقد العمل
+      en: End of employment
+      also: [إنهاء الخدمة, الفصل, الطرد, التفنيش, الاستقالة]
+      means: How the job ends and what is owed afterwards.
+      under:
+        ending_cases:
+          {ar: حالات انتهاء العقد, en: Ways a contract ends, means: "The general list of ways a contract ends."}
+        notice:
+          {ar: مدة الإنذار, en: Notice period, also: [فترة الإشعار, بدل الإنذار, الإخطار], means: "Notice before ending the contract and pay instead of it."}
+        dismissal_without_notice:
+          {ar: الفصل دون إنذار, en: Dismissal without notice, also: [الفصل الفوري, الطرد], means: "When an employer may dismiss at once."}
+        leaving_without_notice:
+          {ar: ترك العمل دون إنذار, en: Leaving without notice, also: [الاستقالة الفورية], means: "When a worker may leave at once and keep their rights."}
+        unlawful_dismissal:
+          {ar: الإنهاء غير المشروع, en: Unlawful dismissal, also: [الفصل التعسفي, فصل تعسفي], means: "Reasons for which dismissal is not allowed, and compensation."}
+        medical_unfitness:
+          {ar: عدم اللياقة الصحية, en: Medical unfitness, also: [العجز], means: "Ending the job because of health."}
+        unlawful_absence:
+          {ar: الانقطاع والغياب غير المشروع, en: Unlawful absence, also: [بلاغ هروب, التغيب, absconding], means: "Being away from work without a valid reason."}
+        changing_employer:
+          {ar: انتقال العامل لصاحب عمل آخر, en: Moving to another employer, also: [نقل الكفالة, تغيير الشركة], means: "Conditions for working for a new employer."}
+        end_of_service_pay:
+          {ar: مكافأة نهاية الخدمة, en: End-of-service pay, also: [نهاية الخدمة, المكافأة, gratuity], means: "Who gets it, how it is worked out and what may reduce it."}
+        final_payment:
+          {ar: سداد المستحقات عند الانتهاء, en: Final payment, also: [المستحقات, التصفية], means: "When everything owed must be paid."}
+        worker_death:
+          {ar: وفاة العامل, en: Death of the worker, also: [الورثة], means: "What the family is owed after a worker dies."}
+    labour_disputes:
+      ar: المنازعات العمالية
+      en: Labour disputes
+      also: [شكوى عمالية, الشكوى, قضية عمالية]
+      means: Complaints and cases between employers and workers.
+      under:
+        individual_disputes:
+          {ar: منازعات العمل الفردية, en: Individual disputes, means: "A dispute between an employer and one worker."}
+        collective_disputes:
+          {ar: منازعات العمل الجماعية, en: Collective disputes, also: [إضراب], means: "A dispute between an employer and a group of workers."}

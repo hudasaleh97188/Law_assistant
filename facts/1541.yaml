@@ -1,0 +1,227 @@
+# Federal Decree-Law 33/2021 (Labour Law): what each article is about.
+# Drafted by AI from the article text. Nobody has checked it yet: change `reviewed` when you have.
+#
+# about   : the article's rules are mostly on this topic
+# touches : one clause sets a rule on this topic, and here is that clause, word for word
+# build.py refuses to load a quote that is not in the article exactly as written.
+law: 1541
+reviewed: false
+
+articles:
+  1: {about: [definitions]}
+  2: {about: [objectives]}
+  3: {about: [scope]}
+  4:
+    about: [equality]
+    touches:
+      women: "تسري على النساء العاملات جميع الأحكام المنظمة لتشغيل العمال دون تمييز"
+      emiratisation: "لا تُعد القواعد والإجراءات التي يكون من شأنها تعزيز مشاركة مواطني الدولة في سوق العمل، تمييزًا"
+      disability: "أو بسبب الإعاقة بين الأشخاص"
+  5:
+    about: [juveniles]
+    touches:
+      overtime: "عدم تكليفه بساعات عمل إضافية"
+      breaks: "بحيث لا يعمل الحدث أكثر من أربع ساعات متوالية"
+  6:
+    about: [work_permit, recruitment]
+  7:
+    about: [work_patterns]
+    touches:
+      part_time: "الدوام الجزئي، وهو العمل لدى صاحب عمل أو أصحاب عمل لعدد محدد من ساعات العمل"
+  8:
+    about: [contract_form]
+    touches:
+      service_period: "تعتبر المدة أو المدد الجديدة امتدادًا للمدة الأصلية وتضاف إليها في احتساب مدة الخدمة المستمرة للعامل"
+  9:
+    about: [probation]
+    touches:
+      notice: "بعد إخطار العامل بذلك خطيًّا قبل (14) أربعة عشر يومًا بحد أدنى"
+      changing_employer: "في حالة رغبة العامل الانتقال، خلال فترة التجربة، للعمل لدى صاحب عمل آخر في الدولة"
+      work_permit_ban: "لا يمنح تصريح عمل للعمل في الدولة لمدة سنة من تاريخ مغادرة الدولة"
+      service_period: "ووجب احتساب تلك الفترة ضمن مدة الخدمة"
+  10:
+    about: [non_compete]
+    touches:
+      work_secrets: "أو بالاطلاع على أسرار عمله"
+      claim_time_limit: "لا تسمع الدعوى المرفوعة من صاحب العمل لمخالفة العامل أحكام هذه المادة بعد مضي سنة"
+  11: {about: [outsourcing]}
+  12: {about: [other_work]}
+  13:
+    about: [employer_duties]
+    touches:
+      housing: "أن يوفر للعامل سكنًا ملائمًا مرخصًا من الجهات المختصة"
+      safety: "توفير وسائل الوقاية اللازمة لحماية العمال من أخطار الإصابات والأمراض المهنية"
+  14: {about: [forced_work_harassment]}
+  15:
+    about: [worker_death]
+    touches:
+      end_of_service_pay: "مضافًا إليها مكافأة نهاية الخدمة"
+      final_payment: "وذلك خلال مدة لا تزيد على (10) عشرة أيام من تاريخ الوفاة"
+  16:
+    about: [worker_duties]
+    touches:
+      work_secrets: "وعدم إفشاء أسرار العمل"
+      safety: "تنفيذ تعليمات السلامة والصحة المهنية المقررة بالمنشأة"
+      housing: "إخلاء السكن الذي وفره صاحب العمل له، خلال مدة لا تزيد على (30) ثلاثين يومًا"
+  17:
+    about: [normal_hours]
+    touches:
+      remote_work: "في حال رغبة العامل بتأدية عمله عن بعد"
+      part_time: "في حال كان العامل يعمل بغير نظام الدوام الكامل"
+  18: {about: [breaks]}
+  19:
+    about: [overtime]
+    touches:
+      weekly_rest: "إذا استدعت الظروف تشغيل العامل في يوم الراحة المحدد في عقد العمل"
+  20: {about: [normal_hours]}
+  21: {about: [weekly_rest]}
+  22: {about: [wage_payment]}
+  23: {about: [pay_types]}
+  24: {about: [pay_types]}
+  25: {about: [wage_deductions]}
+  26: {about: [wage_payment]}
+  27: {about: [minimum_wage]}
+  28: {about: [public_holidays]}
+  29:
+    about: [annual_leave]
+    touches:
+      part_time: "يستحق العامل بنمط العمل بالدوام الجزئي، إجازة سنوية حسب ساعات العمل الفعلية"
+      probation: "أن يوافق على منح العامل إجازة من رصيد إجازته السنوية خلال فترة التجربة"
+  30:
+    about: [maternity_leave, women]
+    touches:
+      unlawful_dismissal: "لا يجوز إنهاء خدمة العاملة أو إنذارها بذلك بسبب الحمل"
+      disability: "الحق في إجازة مدتها (30) ثلاثين يومًا بأجر كامل تبدأ بعد انتهاء مدة إجازة الوضع"
+      service_period: "ولا تدخل هذه المدة ضمن مدة الخدمة التي تستحق عنها العاملة مكافأة نهاية الخدمة"
+  31:
+    about: [sick_leave]
+    touches:
+      probation: "لا يستحق العامل إجازة مرضية مدفوعة الأجر خلال فترة التجربة"
+      medical_unfitness: "لصاحب العمل إنهاء خدمة العامل بعد استنفاذ إجازته المرضية"
+  32: {about: [bereavement_leave, parental_leave, study_leave, national_service_leave]}
+  33:
+    about: [unpaid_leave]
+    touches:
+      service_period: "لا تحسب الإجازة المشار إليها في هذه المادة، ضمن مدة خدمة العامل"
+  34: {about: [leave, unlawful_absence]}
+  35: {about: [leave, notice]}
+  36: {about: [safety]}
+  37:
+    about: [work_injury]
+    touches:
+      worker_death: "إذا أدت إصابة العمل أو المرض المهني إلى وفاة العامل، استحق أسرة المتوفي تعويضًا"
+  38: {about: [work_injury]}
+  39:
+    about: [discipline]
+    touches:
+      wage_deductions: "الخصم من الأجر بما لا يجاوز أجر (5) خمسة أيام في الشهر"
+      work_suspension: "الوقف عن العمل لمدة لا تزيد على (14) أربعة عشر يومًا"
+      end_of_service_pay: "الفصل من الخدمة مع حفظ حق العامل في مكافأة نهاية الخدمة"
+      decision_appeals: "وآلية التظلم منها"
+  40: {about: [work_suspension]}
+  41: {about: [discipline]}
+  42:
+    about: [ending_cases]
+    touches:
+      worker_death: "وفاة العامل أو عجزه عن العمل عجزًا كليًّا دائمًا"
+  43: {about: [notice]}
+  44:
+    about: [dismissal_without_notice]
+    touches:
+      work_secrets: "إفشاء العامل سرًا من أسرار العمل المتعلقة بالملكية الصناعية أو الفكرية"
+      forced_work_harassment: "اعتداء العامل أثناء العمل على صاحب العمل أو المدير المسؤول أو أحد رؤسائه أو زملائه"
+      unlawful_absence: "تغيب العامل دون سبب مشروع أو عذر يقبله صاحب العمل لأكثر من (20) عشرين يومًا متقطعة"
+  45:
+    about: [leaving_without_notice]
+    touches:
+      forced_work_harassment: "ثبوت اعتداء صاحب العمل أو من يمثله قانونًا على العامل أو تعرضه لعنف أو تحرش"
+      safety: "إذا كان في مقر العمل خطر جسيم يهدد سلامة العامل أو صحته"
+      other_work: "تكليف صاحب العمل العامل بالقيام بعمل يختلف اختلافًا جوهريًّا عن العمل المتفق عليه"
+  46:
+    about: [medical_unfitness]
+    touches:
+      leave: "قبل استنفاذه الإجازات المستحقة له قانونًا"
+  47:
+    about: [unlawful_dismissal]
+    touches:
+      end_of_service_pay: "لا تخل أحكام البند (2) من هذه المادة بحق العامل في بدل الإنذار ومكافأة نهاية الخدمة"
+      notice: "لا تخل أحكام البند (2) من هذه المادة بحق العامل في بدل الإنذار"
+  48: {about: [business_transfer]}
+  49: {about: [changing_employer]}
+  50: {about: [unlawful_absence, work_permit_ban]}
+  51:
+    about: [end_of_service_pay]
+    touches:
+      service_period: "لا تدخل أيام الانقطاع عن العمل بدون أجر في حساب مدة الخدمة"
+  52:
+    about: [end_of_service_pay]
+    touches:
+      part_time: "للعاملين الأجانب بأنماط العمل الأخرى غير نمط العمل بالدوام الكامل"
+  53: {about: [final_payment]}
+  54:
+    about: [individual_disputes]
+    touches:
+      claim_time_limit: "لا تسمع الدعوى عن أي حق من الحقوق المترتبة بمقتضى أحكام هذا المرسوم بقانون بعد مرور سنتين من تاريخ انتهاء علاقة العمل"
+      wage_payment: "إلزام صاحب العمل باستمرار دفع أجر العامل لمدة (2) شهرين بحد أقصى"
+      collective_disputes: "لتجنب أن يؤدي النزاع الفردي القائم إلى حدوث نزاع عمالي جماعي"
+  55: {about: [court_fees, labour_disputes]}
+  56: {about: [collective_disputes]}
+  57: {about: [inspection]}
+  58: {about: [penalties]}
+  59:
+    about: [penalties]
+    touches:
+      recruitment: "قام بتقديم معلومات أو مستندات غير صحيحة بقصد استقدام أجنبي إلى الدولة للعمل فيها"
+      inspection: "عرقل أو منع أحد الموظفين المكلفين بتنفيذ أحكام هذا المرسوم بقانون"
+  60:
+    about: [penalties]
+    touches:
+      work_permit: "استخدم عاملاً لم يصرح له بالعمل لديه"
+      juveniles: "قام بتشغيل حدث لديه بالمخالفة لأحكام هذا المرسوم بقانون"
+      emiratisation: "وقام بتعيين عامل أو أكثر لديه بشكل صوري"
+      settlement: "للوزارة إجراء الصلح بشأن الجريمة المنصوص عليها في البند (2) من هذه المادة"
+  61: {about: [penalties]}
+  62: {about: [penalties]}
+  63: {about: [penalties]}
+  64: {about: [repeat_offence]}
+  65:
+    about: [minimum_rights]
+    touches:
+      transition: "كان سابقًا على نفاذه"
+      notice: "بعد إنذار الطرف الآخر كتابةً بمدة لا تقل عن (30) ثلاثين يومًا إذا كانت مدة الخدمة أقل من (5) خمس سنوات"
+  66:
+    about: [language]
+    touches:
+      contract_form: "يلتزم صاحب العمل باستخدام اللغة العربية في إبرام العقود مع العمال"
+  67: {about: [counting_periods]}
+  68:
+    about: [transition]
+    touches:
+      contract_form: "وتحويل عقود العمل غير المحددة المدة إلى عقود عمل محددة المدة"
+      end_of_service_pay: "لصاحب العمل احتساب مكافأة نهاية الخدمة وفق أحكام عقد العمل غير محدد المدة الواردة في القانون الاتحادي رقم (8) لسنة 1980"
+  69: {about: [decision_appeals]}
+  70:
+    about: [authority_powers]
+    touches:
+      disability: "اعتماد شروط وضوابط توظيف الأشخاص ذوي الإعاقة (أصحاب الهمم) في الدولة"
+      emiratisation: "وتحفيز أصحاب العمل على استقطاب وتوظيف المواطنين"
+  71: {about: [authority_powers]}
+  72: {about: [executive_regulation]}
+  73: {about: [repeals]}
+  74: {about: [entry_into_force]}
+
+# kind: fine | prison | closure | total_cap (the most the court can add up to) | other.  Amounts in AED, prison in months. Leave out what the law does not state.
+# or_other: true when the court may give either this punishment or the other one in the same group.
+penalties:
+  - {article: 59, clause: "1-3", kind: fine, min_aed: 20000, max_aed: 100000, for: "معلومات غير صحيحة للاستقدام، أو عرقلة الموظفين، أو إفشاء الموظف العام لأسرار العمل", quote: "يعاقب بالغرامة التي لا تقل عن (20.000) عشرين ألف درهم ولا تزيد على (100.000) مائة ألف درهم"}
+  - {article: 60, clause: "1", kind: fine, min_aed: 100000, max_aed: 1000000, for: "تشغيل عامل دون تصريح، أو تركه دون عمل، أو إساءة استعمال التصاريح، أو إغلاق المنشأة دون تسوية الحقوق، أو مخالفة أحكام تشغيل الأحداث", quote: "يُعاقب بالغرامة التي لا تقل عن (100,000) مائة ألف درهم ولا تزيد على (1,000,000) مليون درهم، كل من:"}
+  - {article: 60, clause: "2", kind: fine, min_aed: 100000, max_aed: 1000000, per_worker: true, for: "تعيين عامل بشكل صوري", quote: "يُعاقب بالغرامة التي لا تقل عن (100,000) مائة ألف درهم ولا تزيد على (1,000,000) مليون درهم، كل صاحب عمل تحايل"}
+  - {article: 61, kind: prison, min_months: 12, or_other: true, for: "إساءة استخدام الصلاحيات الإلكترونية لأنظمة الوزارة", quote: "يعاقب بالحبس مدة لا تقل عن سنة"}
+  - {article: 61, kind: fine, min_aed: 200000, max_aed: 1000000, or_other: true, for: "إساءة استخدام الصلاحيات الإلكترونية لأنظمة الوزارة", quote: "وبالغرامة التي لا تقل عن (200.000) مائتي ألف درهم ولا تزيد على (1.000.000) مليون درهم، أو بإحدى هاتين العقوبتين"}
+  - {article: 62, kind: total_cap, max_aed: 10000000, for: "الحد الأقصى عند تعدد العمال", quote: "بتعدد العمال الذين وقعت في شأنهم المخالفة وبحد أقصى (10.000.000) عشرة ملايين درهم"}
+  - {article: 63, kind: fine, min_aed: 5000, max_aed: 1000000, for: "مخالفة أي حكم آخر", quote: "يعاقب بالغرامة التي لا تقل عن (5000) خمسة آلاف درهم ولا تزيد على (1.000.000) مليون درهم كل من يخالف أي حكم آخر"}
+  - {article: 64, kind: other, or_other: true, for: "تكرار المخالفة خلال سنة: الحبس ومضاعفة الغرامة، أو إحداهما", quote: "يعاقب الفاعل بالحبس مع مضاعفة الغرامة المقررة في هذا المرسوم بقانون أو إحدى هاتين العقوبتين"}
+
+# Links to other laws that a person or an AI has to read to understand. Plain mentions ("law no. X of year Y") are found by code.
+links:
+  - {relation: repeals, to: {type: Federal Law, number: "8", year: 1980}, article: 73, effective: 2022-02-02, quote: "يُلغى القانون الاتحادي رقم (8) لسنة 1980 بشأن تنظيم علاقات العمل"}

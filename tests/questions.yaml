@@ -1,0 +1,21 @@
+# Questions a real person would ask, and the article that answers each one. Used to score search, not to train anything.
+# `words: hard` marks the ones that do not use the law's own words, where plain word search is expected to fail.
+# `topic`: the topic a reader would pick from topics.yaml. It tests the tags; it does not prove that an AI picks the same one.
+- {ask: "كم يوم إجازتي السنوية؟", topic: annual_leave, law: 1541, article: ["29"]}
+- {ask: "ما هي حالات فصل العامل بدون إنذار؟", topic: dismissal_without_notice, law: 1541, article: ["44"]}
+- {ask: "هل يمكن العمل عن بعد؟", topic: remote_work, law: 1541, article: ["17"]}
+- {ask: "كيف تحسب مكافأة نهاية الخدمة؟", topic: end_of_service_pay, law: 1541, article: ["51"]}
+- {ask: "ما هو الحد الأقصى لساعات العمل؟", topic: normal_hours, law: 1541, article: ["17"]}
+- {ask: "كم تعويض العامل عن إصابة العمل؟", topic: work_injury, law: 1541, article: ["37"]}
+- {ask: "متى يجب دفع مستحقات العامل بعد انتهاء العقد؟", topic: final_payment, law: 1541, article: ["53"]}
+- {ask: "ما هي غرامة تشغيل عامل بدون تصريح؟", topic: penalties, law: 1541, article: ["60"]}
+- {ask: "طردوني من الشغل بدون سبب، شو حقوقي؟", topic: unlawful_dismissal, law: 1541, article: ["47", "43"], words: hard}
+- {ask: "الشركة تأخرت في صرف راتبي", topic: wage_payment, law: 1541, article: ["22"], words: hard}
+- {ask: "زوجتي ولدت، هل لي أيام أبقى فيها مع المولود؟", topic: parental_leave, law: 1541, article: ["32"], words: hard}
+- {ask: "مديري يصرخ علي ويهينني كل يوم", topic: forced_work_harassment, law: 1541, article: ["14"], words: hard}
+- {ask: "أبوي توفى، كم يوم آخذ؟", topic: bereavement_leave, law: 1541, article: ["32"], words: hard}
+- {ask: "بغيت أشتغل عند شركة منافسة بعد ما أستقيل", topic: non_compete, law: 1541, article: ["10"], words: hard}
+- {ask: "الشركة أخذت جواز سفري", topic: employer_duties, law: 1541, article: ["13"], words: hard}
+- {ask: "كم سنة عندي عشان أرفع قضية على الشركة؟", topic: claim_time_limit, law: 1541, article: ["54"], words: hard}
+- {ask: "Can my employer cut money from my salary?", topic: wage_deductions, law: 1541, article: ["25"], words: hard}
+- {ask: "How long can a probation period last?", topic: probation, law: 1541, article: ["9"], words: hard}

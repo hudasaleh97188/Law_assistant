@@ -1,0 +1,5 @@
+# The downloaded texts: only the database is kept in git
+corpus/*
+!corpus/laws.db
+vectors/letters.npz
+__pycache__/
