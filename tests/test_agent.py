@@ -27,6 +27,10 @@ answer = lambda item, quote, found=True: ("answer", {"found": found, "answer": "
 x = play(("query", {"sql": "SELECT number FROM articles_about('leave') WHERE is_main"}), answer(art["29"], good))
 check("a good answer passes, with its article", x["articles"] == [29] and x["found"], x); check("the query result reached the model", "35" in (seen[1] or ""), seen)
 check("the note about the regulation is added by code", any("executive regulation" in n for n in x["notes"]), x)
+leave = [art[str(n)] for n in range(28, 36)]
+x = play(("articles_about", {"topic": "leave"}), ("answer", {"found": True, "answer": "8", "citations": [], "counted": leave})); check("a count carries its complete list", x["articles"] == list(range(28, 36)) and "8 articles are about" in seen[1], (x, seen[1]))
+play(("articles_about", {"topic": "gratuity"}), answer(art["29"], good)); check("a wrong topic key gets a hint", "end_of_service_pay" in seen[1], seen[1])
+play(("query", {"sql": "SELECT count(*) FROM article WHERE body LIKE '%إجازات%'"}), answer(art["29"], good)); check("counting a subject by spelling gets a warning", "one spelling only" in seen[1], seen[1])
 play(("query", {"sql": "DELETE FROM article"}), answer(art["29"], good)); check("DELETE is refused", "Only one SELECT" in seen[1], seen[1])
 play(("query", {"sql": "SELECT 1) AS q; DELETE FROM article; SELECT * FROM (SELECT 1"}), answer(art["29"], good)); check("a hidden second statement is refused", "Error" in seen[1], seen[1])
 play(("query", {"sql": "WITH d AS (DELETE FROM article RETURNING 1) SELECT * FROM d"}), answer(art["29"], good)); check("a DELETE inside a WITH is refused", "Error" in seen[1], seen[1])

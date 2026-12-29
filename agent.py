@@ -3,7 +3,7 @@
   python agent.py --db "host=localhost user=law_agent password=read-only dbname=postgres" "كم يوم إجازتي السنوية؟"
   python agent.py --db "..." --exam answers.jsonl        answers every exam question, for evals/score_answers.py
 
-One LLM, three tools, one database. It works with any service that speaks the OpenAI chat format. Set three variables first:
+One LLM, four tools, one database. It works with any service that speaks the OpenAI chat format. Set three variables first:
   LLM_BASE_URL   for example https://openrouter.ai/api/v1
   LLM_API_KEY    your key
   LLM_MODEL      a model that can call tools
@@ -23,10 +23,12 @@ PROMPT = """You answer questions about UAE federal law, only from the database b
 Laws loaded: {laws}
 
 HOW TO WORK
-- Counts, complete lists, penalties, dates, links between laws: use `query`. Never count or add up yourself.
-- A situation described in everyday words: use `search`, or pick topics from the list below and call articles_about in `query`. You can do both, in any order.
+- How many articles, or which articles, are about a subject: use `articles_about` with a topic from the list below. It gives the count and the complete list.
+- Penalties, dates, totals, definitions, links between laws: use `query`. Never count or add up yourself, and never count a subject with LIKE.
+- A situation described in everyday words: use `search`, or `articles_about`, or both, in any order.
 - Before you say that the law does not contain something: use `check_every_article`.
 - When you have what you need, call `answer`. Cite the item_id of every article the answer rests on, with a quote copied word for word from its text.
+  For a count or a complete list, put the item_ids in `counted` instead; they need no quotes.
 - If the law does not say, or leaves it to a regulation that is not loaded, or only today's text is stored and the question is about an earlier one: found = false, and say why. Never fill a gap from your own knowledge.
 - Answer in the language of the question, short, with numbers as digits.
 
@@ -40,8 +42,6 @@ law_link(from_law, relation 'amends'|'repeals'|'partially_repeals'|'supersedes'|
 article_change(by_law, action, old_item, new_item, effective)      article_cites(from_item, to_item)
 law_totals(law_id, title, law_articles, decree_articles)           link_problems(what, problem): texts whose history is not complete
 articles_on(date)            the articles in force on a date. Use it instead of `article` for anything about the law as it stands.
-articles_about('topic', date)   every article under a topic: item_id, law_id, number, heading, is_main, quote.
-   is_main = the article is about the topic. Otherwise only the quoted clause touches it.
 
 TOPICS (key: Arabic / English). A topic includes the ones indented under it.
 {topics}"""
@@ -51,10 +51,12 @@ def tool(name, about, **props):
 TEXT = {"type": "string"}
 TOOLS = [
     tool("query", "Run one read-only SQL SELECT on the database.", sql=TEXT),
+    tool("articles_about", "The complete list and the count of articles under a topic, with their item_ids. The topic must be a key from the list of topics.", topic=TEXT),
     tool("search", "Find articles by meaning and by words. Returns the best few with their text. Not a complete list, so never count with it.", text=TEXT),
     tool("check_every_article", "Read every article in force, one by one, for a subject. Slow. Use it before saying that something is not in the law.", subject=TEXT),
     tool("answer", "Give the final answer.", found={"type": "boolean", "description": "false if the law does not say or the text is not here"}, answer=TEXT,
-         citations={"type": "array", "items": {"type": "object", "properties": {"item_id": {"type": "integer"}, "quote": TEXT}, "required": ["item_id", "quote"]}})]
+         citations={"type": "array", "items": {"type": "object", "properties": {"item_id": {"type": "integer"}, "quote": TEXT}, "required": ["item_id", "quote"]}},
+         counted={"type": "array", "items": {"type": "integer"}, "description": "item_ids of the articles in a count or a complete list, otherwise empty"})]
 
 class Assistant:
     def __init__(self, db, show=False):
@@ -71,14 +73,25 @@ class Assistant:
                                     topics="\n".join(tree(yaml.safe_load((HERE / "topics.yaml").read_text(encoding="utf-8")))))
         self.encoder = None
 
-    # ── The three tools ──
+    # ── The tools ──
     def query(self, sql):
         sql = sql.strip().rstrip(";")
         if not re.match(r"(?is)^(select|with)\b", sql): return "Only one SELECT is allowed."
         cur = self.con.execute(f"SELECT * FROM ({sql}\n) AS q LIMIT {ROWS + 1}", prepare=True)          # prepared: PostgreSQL then refuses a second statement
         rows, names = cur.fetchall(), [c.name for c in cur.description]
         out = "\n".join([" | ".join(names)] + [" | ".join("" if v is None else str(v) for v in r) for r in rows[:ROWS]])
+        if re.search(r"(?i)\blike\b|~", sql): out += "\n(LIKE finds one spelling only. For a subject, use articles_about or search.)"
         return out + (f"\n(more than {ROWS} rows: only the first {ROWS} are shown, so count with SQL)" if len(rows) > ROWS else "" if rows else "\n(no rows)")
+
+    def articles_about(self, topic, **_):
+        if not self.con.execute("SELECT 1 FROM topic WHERE topic=%s", (topic,)).fetchone():
+            near = self.con.execute("SELECT topic FROM find_topic(%s)", (topic,)).fetchall()
+            return f"'{topic}' is not a topic key." + (f" Did you mean {', '.join(t for t, in near)}?" if near else " Choose a key from the list of topics.")
+        rows = self.con.execute("SELECT item_id, law_id, number, heading, is_main, quote FROM articles_about(%s)", (topic,)).fetchall()
+        main, touch = [r for r in rows if r[4]], [r for r in rows if not r[4]]
+        checked, total = self.con.execute("SELECT articles_checked, articles_total FROM count_about(%s)", (topic,)).fetchone()
+        return "\n".join([f"{len(main)} articles are about this topic:"] + [f"item_id {i} | law_id {l} | {h}" for i, l, n, h, *_ in main] +
+                         [f"{len(touch)} more only touch it, in one clause:"] + [f"item_id {i} | law_id {l} | {h} | {q}" for i, l, n, h, _, q in touch] + [f"({checked} of {total} articles in force have been read for topics)"])
 
     def search(self, text):
         if self.encoder is None:
@@ -105,12 +118,14 @@ class Assistant:
     # ── The check that no model can skip ──
     def problems(self, a, used):
         out = []
-        if not a.get("found") and not set(used) & {"query", "search", "check_every_article"}: out.append("You said it is not there without looking. Use a tool first.")
+        if not a.get("found") and not set(used) & {"query", "search", "articles_about", "check_every_article"}: out.append("You said it is not there without looking. Use a tool first.")
         for c in a.get("citations") or []:
-            row = self.con.execute("SELECT body FROM articles_on() WHERE item_id=%s", (c.get("item_id"),)).fetchone()
+            row = self.con.execute("SELECT heading||' '||body FROM articles_on() WHERE item_id=%s", (c.get("item_id"),)).fetchone()
             if not row: out.append(f"item_id {c.get('item_id')} is not an article in force. Use the item_id from a tool result, not the article number.")
             elif not one_line(c.get("quote")) or one_line(c["quote"]) not in one_line(row[0]): out.append(f"The quote for item_id {c['item_id']} is not in that article. Copy the words exactly.")
-        if a.get("found") and not a.get("citations"): out.append("An answer needs at least one citation. For a count or a list, cite the articles counted.")
+        for i in a.get("counted") or []:
+            if not self.con.execute("SELECT 1 FROM articles_on() WHERE item_id=%s", (i,)).fetchone(): out.append(f"item_id {i} in `counted` is not an article in force.")
+        if a.get("found") and not (a.get("citations") or a.get("counted")) and "query" not in used: out.append("An answer needs a citation, or the item_ids in `counted`.")
         return out
 
     def ask(self, question):
@@ -130,7 +145,7 @@ class Assistant:
                         if not bad: return self.finish(args, used)
                         fixes += 1; result = "Not accepted:\n" + "\n".join(bad)
                         if fixes > FIXES: return self.withheld(used, bad)
-                    else: result = getattr(self, name)(**args) if name in ("query", "search", "check_every_article") else f"There is no tool {name}."
+                    else: result = getattr(self, name)(**args) if name in ("query", "search", "articles_about", "check_every_article") else f"There is no tool {name}."
                 except Exception as e: result = f"Error: {str(e).splitlines()[0]}"
                 used.append(name)
                 if self.show: print(f"  [{step + 1}] {name}: {call.function.arguments[:300]}\n      -> {one_line(result)[:200]}", file=sys.stderr)
@@ -148,6 +163,10 @@ class Assistant:
             if reg:
                 r = self.con.execute("SELECT concat_ws(' ', type, number||'/'||year) FROM law_link JOIN law ON law_id=from_law WHERE relation='implements' AND to_law=%s", (lid,)).fetchone()
                 out["notes"].append(f"Article {no} leaves details to the executive regulation" + (f" ({r[0]})." if r else ", which is not loaded yet."))
+        for i in a.get("counted") or []:
+            no = self.con.execute("SELECT number FROM article WHERE item_id=%s", (i,)).fetchone()[0]; no = int(no) if no.isdigit() else no
+            if no not in out["articles"]: out["articles"].append(no)
+        if a.get("counted"): out["sources"].append("Counted: articles " + ", ".join(map(str, out["articles"])))
         return out
 
 def main():

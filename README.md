@@ -85,7 +85,7 @@ export LLM_MODEL=the-model
 py agent.py --db "host=localhost user=law_agent password=read-only dbname=postgres" "كم يوم إجازتي السنوية؟"
 ```
 
-Add `--show` to see each step. The agent has three tools: **query** (one read-only SQL SELECT), **search** (by meaning, plus words) and **check every article** (reads all of them before it says something is not there).
+Add `--show` to see each step. The agent has four tools: **query** (one read-only SQL SELECT), **articles about** (the count and complete list under a topic), **search** (by meaning, plus words) and **check every article** (reads all of them before it says something is not there).
 
 Before an answer is shown, plain code checks that each cited article exists, is in force and contains the quoted words. If not, the model gets two chances to fix it, and then the answer is withheld. The agent refuses to start with a login that can change the database.
 

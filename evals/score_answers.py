@@ -30,7 +30,7 @@ if a.make_exam:
 if not (a.answers and a.db): p.error("give an answers file and --db, or --make-exam")
 import psycopg
 con = psycopg.connect(a.db)
-body = {int(n.split()[0]): one_line(b) for n, b in con.execute("SELECT number, body FROM articles_on() WHERE law_id=%s AND scope='law'", (exam["law"],))}
+body = {int(n.split()[0]): one_line(b) for n, b in con.execute("SELECT number, heading||' '||body FROM articles_on() WHERE law_id=%s AND scope='law'", (exam["law"],))}
 answers = {}
 for i, line in enumerate(Path(a.answers).read_text(encoding="utf-8").splitlines(), 1):
     if line.strip().startswith("{"):
