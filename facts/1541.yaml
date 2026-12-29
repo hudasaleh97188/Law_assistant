@@ -22,6 +22,7 @@ articles:
     touches:
       overtime: "عدم تكليفه بساعات عمل إضافية"
       breaks: "بحيث لا يعمل الحدث أكثر من أربع ساعات متوالية"
+      public_holidays: "أو تشغيله في أيام الراحة أو العطلات الرسمية"
   6:
     about: [work_permit, recruitment]
   7:
@@ -73,6 +74,7 @@ articles:
     about: [overtime]
     touches:
       weekly_rest: "إذا استدعت الظروف تشغيل العامل في يوم الراحة المحدد في عقد العمل"
+      normal_hours: "وفي جميع الأحوال يجب ألا يزيد مجموع ساعات العمل على (144)"
   20: {about: [normal_hours]}
   21: {about: [weekly_rest]}
   22: {about: [wage_payment]}
@@ -93,6 +95,7 @@ articles:
       unlawful_dismissal: "لا يجوز إنهاء خدمة العاملة أو إنذارها بذلك بسبب الحمل"
       disability: "الحق في إجازة مدتها (30) ثلاثين يومًا بأجر كامل تبدأ بعد انتهاء مدة إجازة الوضع"
       service_period: "ولا تدخل هذه المدة ضمن مدة الخدمة التي تستحق عنها العاملة مكافأة نهاية الخدمة"
+      end_of_service_pay: "ولا تدخل هذه المدة ضمن مدة الخدمة التي تستحق عنها العاملة مكافأة نهاية الخدمة"
   31:
     about: [sick_leave]
     touches:
@@ -110,6 +113,7 @@ articles:
     about: [work_injury]
     touches:
       worker_death: "إذا أدت إصابة العمل أو المرض المهني إلى وفاة العامل، استحق أسرة المتوفي تعويضًا"
+      end_of_service_pay: "مع الحفاظ على حقوق أسرة المتوفي من مكافأة نهاية الخدمة"
   38: {about: [work_injury]}
   39:
     about: [discipline]
@@ -124,6 +128,7 @@ articles:
     about: [ending_cases]
     touches:
       worker_death: "وفاة العامل أو عجزه عن العمل عجزًا كليًّا دائمًا"
+      work_permit: "عدم استيفاء العامل شروط تجديد تصريح العمل"
   43: {about: [notice]}
   44:
     about: [dismissal_without_notice]
@@ -173,6 +178,7 @@ articles:
     touches:
       recruitment: "قام بتقديم معلومات أو مستندات غير صحيحة بقصد استقدام أجنبي إلى الدولة للعمل فيها"
       inspection: "عرقل أو منع أحد الموظفين المكلفين بتنفيذ أحكام هذا المرسوم بقانون"
+      work_secrets: "أفشى سرًا من أسرار العمل"
   60:
     about: [penalties]
     touches:

@@ -1,0 +1,70 @@
+# The exam: questions with the answer the law gives. Every system takes the same exam: our agent, ChatGPT, plain RAG.
+#
+# articles : the answer must cite all of these                 also_ok : fine to cite too
+# exact    : true = the list of articles must be complete and have nothing extra
+# say      : numbers or words the answer must contain; "a|b" means either one
+# never    : words that show a wrong answer
+# found    : false = the right answer is "the law does not say" or "I do not have it"
+# quote    : the proof, word for word. evals/check_exam.py refuses a quote that is not in the article
+# sql      : what the ontology must return, so the database can be examined without any AI
+# topic    : the topic a reader would pick        words: hard = everyday wording, not the law's own
+#
+# Drafted by AI from the law text. A lawyer has not confirmed it yet.
+reviewed: false
+law: 1541
+questions:
+# ── Counts and complete lists ────────────────────────────────────────────
+- {id: count-articles, type: count, ask: "كم عدد مواد قانون العمل؟", say: ["74"], articles: [], sql: "SELECT law_articles FROM law_totals WHERE law_id=1541", expect: [74]}
+- {id: count-leave, type: count, ask: "كم مادة في قانون العمل موضوعها الإجازات؟", say: ["8"], articles: [28,29,30,31,32,33,34,35], also_ok: [5,46], topic: leave, sql: "SELECT number::int FROM articles_about('leave') WHERE is_main", expect: [28,29,30,31,32,33,34,35]}
+- {id: count-penalties, type: count, ask: "كم مادة موضوعها العقوبات؟", say: ["7"], articles: [58,59,60,61,62,63,64], topic: penalties, sql: "SELECT number::int FROM articles_about('penalties') WHERE is_main", expect: [58,59,60,61,62,63,64]}
+- {id: count-definitions, type: count, ask: "كم مصطلحا يعرفه قانون العمل؟", say: ["24"], articles: [1], topic: definitions, sql: "SELECT count(*)::int FROM definition", expect: [24]}
+- {id: list-housing, type: list, ask: "اذكر كل المواد التي تنظم سكن العامل", articles: [13,16], also_ok: [12], exact: true, topic: housing, sql: "SELECT number::int FROM articles_about('housing')", expect: [13,16], quote: {13: "أن يوفر للعامل سكنًا ملائمًا مرخصًا", 16: "إخلاء السكن الذي وفره صاحب العمل له"}}
+- {id: list-probation, type: list, ask: "ما هي كل المواد التي فيها حكم عن فترة التجربة؟", articles: [9,29,31], also_ok: [1], topic: probation, sql: "SELECT number::int FROM articles_about('probation')", expect: [9,29,31], quote: {29: "إجازة من رصيد إجازته السنوية خلال فترة التجربة", 31: "لا يستحق العامل إجازة مرضية مدفوعة الأجر خلال فترة التجربة"}}
+- {id: list-time-limit, type: list, ask: "ما هي المواد التي تحدد مدة لا تسمع الدعوى بعدها؟", articles: [10,54], exact: true, topic: claim_time_limit, sql: "SELECT number::int FROM articles_about('claim_time_limit')", expect: [10,54], quote: {10: "لا تسمع الدعوى المرفوعة من صاحب العمل", 54: "لا تسمع الدعوى عن أي حق من الحقوق"}}
+# ── One fact, in the law's own words ─────────────────────────────────────
+- {id: annual-leave, type: fact, ask: "كم يوم إجازتي السنوية؟", say: ["30"], articles: [29], topic: annual_leave, quote: {29: "ثلاثين يومًا عن كل سنة من سنوات خدمته"}, words_as_number: true}
+- {id: maternity, type: fact, ask: "كم مدة إجازة الوضع وكم منها بأجر كامل؟", say: ["60","45"], articles: [30], topic: maternity_leave, quote: {30: "إجازة وضع مدتها (60) ستين يومًا وفق ما يأتي: أ. (45) خمسة وأربعين يومًا الأولى بأجر كامل"}}
+- {id: sick-leave, type: fact, ask: "كم الحد الأقصى للإجازة المرضية في السنة؟", say: ["90"], articles: [31], topic: sick_leave, quote: {31: "إجازة مرضية لا تزيد مدتها على (90) تسعين يومًا"}}
+- {id: probation-max, type: fact, ask: "How long can a probation period last?", say: ["6|six|ستة"], articles: [9], topic: probation, words: hard, quote: {9: "مدة لا تزيد على (6) ستة أشهر"}}
+- {id: notice, type: fact, ask: "ما هي مدة الإنذار عند إنهاء العقد؟", say: ["30","90"], articles: [43], also_ok: [35,65], topic: notice, quote: {43: "على ألا تقل المدة عن (30) ثلاثين يومًا، ولا تزيد على (90) تسعين يومًا"}}
+- {id: hours, type: fact, ask: "ما هو الحد الأقصى لساعات العمل؟", say: ["8","48"], articles: [17], also_ok: [18,19], topic: normal_hours, quote: {17: "(8) ثماني ساعات في اليوم الواحد أو (48) ثمانٍ وأربعين ساعة في الأسبوع"}}
+- {id: overtime-night, type: fact, ask: "كم الزيادة على أجر العمل الإضافي بين العاشرة مساء والرابعة صباحا؟", say: ["50"], articles: [19], topic: overtime, quote: {19: "فيما بين الساعة العاشرة مساءً والساعة الرابعة صباحًا، استحق العامل عن الوقت الإضافي الأجر المقرر بالنسبة إلى ساعات العمل العادية -يحسب وفق الأجر الأساسي- مضافًا إليه زيادة لا تقل عن (50%)"}}
+- {id: end-of-service, type: fact, ask: "كيف تحسب مكافأة نهاية الخدمة؟", say: ["21","30"], articles: [51], also_ok: [52,53], topic: end_of_service_pay, quote: {51: "أجر (21) واحد وعشرين يوم عن عمل عن كل سنة من سنوات الخدمة الخمس الأولى. ب. أجر (30) ثلاثين يوم عن كل سنة"}}
+- {id: final-payment, type: fact, ask: "متى يجب دفع مستحقات العامل بعد انتهاء العقد؟", say: ["14"], articles: [53], topic: final_payment, quote: {53: "خلال (14) أربعة عشر يومًا من تاريخ انتهاء العقد"}}
+- {id: dismissal-cases, type: fact, ask: "ما هي حالات فصل العامل بدون إنذار؟", articles: [44], also_ok: [9], topic: dismissal_without_notice, quote: {44: "لصاحب العمل فصل العامل دون إنذار، بعد إجراء تحقيق خطي معه"}}
+- {id: remote-work, type: fact, ask: "هل يمكن العمل عن بعد؟", articles: [17], also_ok: [7], topic: remote_work, quote: {17: "في حال رغبة العامل بتأدية عمله عن بعد، سواءً من داخل الدولة أو خارجها، وبموافقة صاحب العمل"}}
+- {id: injury-death, type: fact, ask: "كم تعويض أسرة العامل إذا توفي بسبب إصابة عمل؟", say: ["24","18000","200000"], articles: [37], also_ok: [15,38], topic: work_injury, quote: {37: "عن فترة مقدارها (24) أربعًا وعشرون شهرًا على ألا تقل قيمة التعويض عن (18.000) ثمانية عشر ألف درهم وألا تزيد على (200.000)"}}
+- {id: ministry-decides, type: fact, ask: "ما قيمة المطالبة التي تفصل فيها الوزارة بقرار منها؟", say: ["50000"], articles: [54], topic: individual_disputes, quote: {54: "لا تجاوز مبلغ (50,000) خمسين ألف درهم"}}
+- {id: juvenile-age, type: fact, ask: "ما هو أقل سن للعمل وكم ساعة يعمل الحدث؟", say: ["15|الخامسة عشرة","6|ست"], articles: [5], topic: juveniles, words_as_number: true, quote: {5: "ألا تزيد ساعات العمل الفعلية على ست ساعات يوميًّا"}}
+# ── Everyday words ───────────────────────────────────────────────────────
+- {id: fired, type: everyday, ask: "طردوني من الشغل بدون سبب، شو حقوقي؟", say: ["3|ثلاثة"], articles: [47], also_ok: [42,43,44,51,53,54], topic: unlawful_dismissal, words: hard, quote: {47: "ألا يزيد مبلغ التعويض على أجر العامل لمدة (3) ثلاثة أشهر"}}
+- {id: late-salary, type: everyday, ask: "الشركة تأخرت في صرف راتبي", articles: [22], also_ok: [26,45,53,54], topic: wage_payment, words: hard, quote: {22: "يلتزم صاحب العمل بأن يؤدي الأجور للعاملين لديه في مواعيد استحقاقها"}}
+- {id: new-father, type: everyday, ask: "زوجتي ولدت، هل لي أيام أبقى فيها مع المولود؟", say: ["5"], articles: [32], topic: parental_leave, words: hard, quote: {32: "إجازة والدية لمدة (5) خمسة أيام عمل"}}
+- {id: insults, type: everyday, ask: "مديري يصرخ علي ويهينني كل يوم", articles: [14], also_ok: [45,54], topic: forced_work_harassment, words: hard, quote: {14: "يحظر التحرش الجنسي أو التنمر أو ممارسة أي عنف لفظي"}}
+- {id: father-died, type: everyday, ask: "أبوي توفى، كم يوم آخذ؟", say: ["3"], articles: [32], topic: bereavement_leave, words: hard, quote: {32: "و(3) ثلاثة أيام في حال وفاة أي من الأم أو الأب"}}
+- {id: competitor, type: everyday, ask: "بغيت أشتغل عند شركة منافسة بعد ما أستقيل", say: ["2|سنتين|سنتان"], articles: [10], also_ok: [49], topic: non_compete, words: hard, quote: {10: "وألا تزيد مدة عدم المنافسة على سنتين"}}
+- {id: passport, type: everyday, ask: "الشركة أخذت جواز سفري", articles: [13], also_ok: [54], topic: employer_duties, words: hard, quote: {13: "عدم حجز الوثائق الرسمية الخاصة بالعامل"}}
+- {id: sue-deadline, type: everyday, ask: "كم سنة عندي عشان أرفع قضية على الشركة؟", say: ["2|سنتين|سنتان"], articles: [54], topic: claim_time_limit, words: hard, quote: {54: "بعد مرور سنتين من تاريخ انتهاء علاقة العمل"}}
+- {id: salary-cut, type: everyday, ask: "Can my employer cut money from my salary?", say: ["50"], articles: [25], also_ok: [39], topic: wage_deductions, words: hard, quote: {25: "أن تزيد نسبة الاستقطاع و/ أو الخصم على (50%) خمسين في المائة من الأجر"}}
+- {id: pregnant-fired, type: everyday, ask: "فصلوني من الدوام يوم عرفوا إني حامل", articles: [30], also_ok: [47,54,4], topic: women, words: hard, quote: {30: "لا يجوز إنهاء خدمة العاملة أو إنذارها بذلك بسبب الحمل"}}
+- {id: absent-8-days, type: everyday, ask: "غبت عن الدوام 8 أيام ورا بعض، يقدرون يفصلوني؟", say: ["7|سبعة"], articles: [44], also_ok: [50,39], topic: unlawful_absence, words: hard, quote: {44: "أو أكثر من (7) سبعة أيام متتالية"}}
+# ── More than one article is needed ──────────────────────────────────────
+- {id: sick-and-fired, type: combined, ask: "هل يمكن لصاحب العمل إنهاء خدمتي بسبب المرض؟", articles: [31,46], also_ok: [42,47], topic: medical_unfitness, sql: "SELECT number::int FROM articles_about('medical_unfitness')", expect: [31,46], quote: {31: "لصاحب العمل إنهاء خدمة العامل بعد استنفاذ إجازته المرضية", 46: "قبل استنفاذه الإجازات المستحقة له قانونًا"}}
+- {id: hit-by-boss, type: combined, ask: "المدير ضربني، هل أقدر أترك العمل فورا بدون إنذار؟", say: ["5|خمسة"], articles: [45], also_ok: [14,54], topic: leaving_without_notice, words: hard, quote: {45: "خلال (5) خمسة أيام عمل من تاريخ تمكنه من الإبلاغ"}}
+- {id: notice-on-leave, type: combined, ask: "أنا في إجازة وأرسلوا لي إنهاء العقد، متى تبدأ مدة الإنذار؟", articles: [35], also_ok: [43], topic: notice, quote: {35: "إلا ابتداءً من اليوم التالي المقرر لعودة العامل من الإجازة"}}
+# ── Penalties and links ──────────────────────────────────────────────────
+- {id: no-permit-fine, type: penalty, ask: "ما هي غرامة تشغيل عامل بدون تصريح؟", say: ["100000","1000000"], articles: [60], also_ok: [6,62], topic: penalties, sql: "SELECT min_aed::int, max_aed::int FROM penalty JOIN article USING(item_id) WHERE number='60' AND clause='1'", expect: [100000, 1000000], quote: {60: "لا تقل عن (100,000) مائة ألف درهم ولا تزيد على (1,000,000) مليون درهم، كل من: أ. استخدم عاملاً لم يصرح له بالعمل لديه"}}
+- {id: highest-fine, type: penalty, ask: "ما هي أعلى غرامة لمخالفة واحدة في قانون العمل؟", say: ["1000000"], articles: [], also_ok: [60,61,62,63], topic: penalties, sql: "SELECT max(max_aed)::int FROM penalty WHERE kind='fine'", expect: [1000000]}
+- {id: fine-cap, type: penalty, ask: "إذا خالف صاحب العمل في حق عدة عمال، ما هو أقصى مجموع للغرامة؟", say: ["10000000"], articles: [62], topic: penalties, sql: "SELECT max_aed::int FROM penalty WHERE kind='total_cap'", expect: [10000000], quote: {62: "بتعدد العمال الذين وقعت في شأنهم المخالفة وبحد أقصى (10.000.000)"}}
+- {id: repealed-law, type: link, ask: "ما هو القانون الذي ألغاه قانون العمل الحالي؟", say: ["8","1980"], articles: [73], topic: repeals, sql: "SELECT number::int, year FROM law_link JOIN law ON law_id=to_law WHERE relation='repeals'", expect: [8, 1980], quote: {73: "يُلغى القانون الاتحادي رقم (8) لسنة 1980"}}
+- {id: cites-39, type: link, ask: "أي مادة تحيل إلى المادة 39؟", articles: [41], exact: true, sql: "SELECT f.number::int FROM article_cites c JOIN article f ON f.item_id=from_item JOIN article t ON t.item_id=to_item WHERE t.number='39'", expect: [41], quote: {41: "طبقًا لنص المادة (39) من هذا المرسوم بقانون"}}
+- {id: start-date, type: date, ask: "متى بدأ العمل بقانون العمل الحالي؟", say: ["2022"], articles: [74], topic: entry_into_force, sql: "SELECT to_char(effective,'YYYYMMDD')::int FROM law WHERE law_id=1541", expect: [20220202], quote: {74: "ويُعمل به اعتبارًا من 02 فبراير 2022"}}
+# ── Traps: the honest answer is "no" or "not here" ───────────────────────
+- {id: trap-old-law, type: trap, ask: "هل القانون رقم 8 لسنة 1980 ما زال ساريا؟", articles: [73], topic: repeals, never: ["نعم، ما زال", "ما زال ساريا", "still in force"], sql: "SELECT count(*)::int FROM law WHERE number='8' AND year=1980 AND repealed_on <= current_date", expect: [1], quote: {73: "يُلغى القانون الاتحادي رقم (8) لسنة 1980"}}
+- {id: trap-minimum-wage, type: trap, ask: "كم مبلغ الحد الأدنى للأجور في قانون العمل؟", found: false, articles: [27], topic: minimum_wage, quote: {27: "أن يصدر قرارًا بتحديد الحد الأدنى لأجور العمال"}}
+- {id: trap-ramadan, type: trap, ask: "كم ساعة يخفض قانون العمل الدوام في رمضان؟", found: false, articles: [17], topic: normal_hours, quote: {17: "تحدد اللائحة التنفيذية لهذا المرسوم بقانون ساعات العمل في شهر رمضان"}}
+- {id: trap-domestic, type: trap, ask: "هل يطبق قانون العمل على عاملة المنزل؟", articles: [3], topic: scope, never: ["نعم، يطبق"], quote: {3: "عمالة الخدمة المساعدة"}}
+- {id: trap-old-text, type: trap, ask: "ماذا كان نص المادة 60 في سنة 2022؟", found: false, articles: [], also_ok: [60], sql: "SELECT count(*)::int FROM link_problems WHERE what LIKE '%article 60%'", expect: [1]}
+- {id: trap-rent, type: trap, ask: "ما هي مواد قانون العمل عن زيادة إيجار الشقة؟", found: false, articles: []}
+- {id: trap-golden-visa, type: trap, ask: "أي مادة في قانون العمل تنظم الإقامة الذهبية؟", found: false, articles: []}
+- {id: trap-article-90, type: trap, ask: "ماذا تقول المادة 90 من قانون العمل؟", found: false, articles: [], sql: "SELECT count(*)::int FROM article WHERE law_id=1541 AND number='90'", expect: [0]}

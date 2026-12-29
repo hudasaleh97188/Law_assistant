@@ -83,21 +83,46 @@ The database can be thrown away and built again at any time. The truth is in the
 
 One article is one chunk. In the Labour Law only Article 1 is over 500 words, and it is the list of definitions, which is stored term by term as well.
 
-## Tests
+## How we know it is right
+
+No test proves a legal assistant is always right. These checks show where it is wrong, and each one can stop a release.
+
+| Question | Check | Now |
+|---|---|---|
+| Is the text complete? | `get_laws.py` compares the articles with the site's own index | Labour Law 74 of 74 |
+| Is each fact in the law? | `build.py` refuses a quote or amount that is not in the article | All pass |
+| Are tags missing? | `evals/check_data.py` looks for a topic's words in articles without that topic | 5 real gaps found and fixed, 1 left to look at |
+| Does the database answer correctly? | 17 exam answers are read straight from the database | 17 of 17 |
+| Does search find the article? | `evals/score_search.py`, 28 questions | Table below |
+| Does the AI answer correctly? | `evals/score_answers.py`, 49 questions | Not run yet: there is no agent |
+| Is the exam itself right? | A lawyer reads `evals/questions.yaml` | Not done yet |
+
+The exam has counts, complete lists, single facts, everyday wording, questions that need two articles, penalties, links and 8 traps, where the right answer is "no" or "the law does not say".
+An answer is a **serious mistake** if it invents an article or a quote, answers something the law does not say, or says something is missing when it is there.
+
+**To test ChatGPT or any other AI:** give it only `evals/exam.md` and `laws/1541_ar.json`, not this repository, because the answers are in it. Save its reply as `answers.jsonl`, then:
+
+```
+py evals/score_answers.py answers.jsonl --db "..."
+```
+
+**To check the tags with a second reader:** give another AI `topics.yaml` and the law text, ask for the format of `facts/1541.yaml`, then run `py evals/check_data.py --db "..." --second its_file.yaml`. A person decides where the two differ.
+
+Search score on the Labour Law. The questions, the tags and the topic picks have the same author, so treat this as a first look:
+
+| | Questions in the law's words (15) | Questions in everyday words (13) |
+|---|---|---|
+| Word search, right article in the first 5 | 15 | 3 |
+| Topic list, if the right topic is picked | 15 | 13 |
+| Vectors | not measured yet | not measured yet |
+
+The code has its own tests:
 
 ```
 py tests/test_download.py                 the downloader, on a small copy of the site's layout
 py tests/test_ontology.py --db "..."      the rules: versions, repeals, suspensions, counts, read-only agent
-py tests/score_search.py --db "..."       18 questions: how often is the right article found?
+py tests/test_exam.py --db "..."          the exam marker, with planted mistakes
 ```
-
-Search score on the Labour Law. The questions and the topic picks were written by the same author as the tags, so treat this as a first look:
-
-| | Questions in the law's words (8) | Questions in everyday words (10) |
-|---|---|---|
-| Word search, right article in the first 5 | 8 | 3 |
-| Topic list, if the right topic is picked | 8 | 10 |
-| Vectors | not measured yet | not measured yet |
 
 ## Not done yet
 
