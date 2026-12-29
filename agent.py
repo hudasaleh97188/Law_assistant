@@ -4,7 +4,7 @@
   python agent.py --db "..." --exam answers.jsonl        answers every exam question, for evals/score_answers.py
 
 One LLM, four tools, one database. It works with any service that speaks the OpenAI chat format. Set three variables first:
-  LLM_BASE_URL   for example https://openrouter.ai/api/v1
+  LLM_BASE_URL   for example https://api.anthropic.com/v1/ or https://openrouter.ai/api/v1
   LLM_API_KEY    your key
   LLM_MODEL      a model that can call tools
 
@@ -109,7 +109,7 @@ class Assistant:
             batch.append(r); size += len(r[2])
         for b in batches + [batch]:
             text = "\n\n".join(f"[{i}] {one_line(h)}\n{one_line(t)}" for i, h, t in b)
-            r = self.llm.chat.completions.create(model=self.model, temperature=0, messages=[{"role": "user", "content":
+            r = self.llm.chat.completions.create(model=self.model, messages=[{"role": "user", "content":
                 f"{text}\n\nWhich of these articles say something about: {subject}\nReply with their numbers in square brackets only, or NONE."}])
             said = re.sub(r"(?s)<think>.*?</think>", "", r.choices[0].message.content or ""); hits += [x for x in b if str(x[0]) in re.findall(r"\d+", said)]
         found = "\n\n".join(f"item_id {i} | {one_line(h)}\n{one_line(t)[:800]}" for i, h, t in hits) or "None of them."
@@ -132,7 +132,7 @@ class Assistant:
         messages, fixes, used = [{"role": "system", "content": self.system}, {"role": "user", "content": question}], 0, []
         for step in range(STEPS):
             last = step == STEPS - 1
-            r = self.llm.chat.completions.create(model=self.model, temperature=0, messages=messages, tools=TOOLS,
+            r = self.llm.chat.completions.create(model=self.model, messages=messages, tools=TOOLS,
                                                  tool_choice={"type": "function", "function": {"name": "answer"}} if last else "auto")
             m = r.choices[0].message; messages.append(m.model_dump(exclude_none=True))
             if not m.tool_calls: messages.append({"role": "user", "content": "Use the tools. Give the final answer with the `answer` tool."}); continue
@@ -176,9 +176,15 @@ def main():
     me = Assistant(a.db, a.show)
     if a.exam:
         import yaml
+        errors = 0
         for q in yaml.safe_load((HERE / "evals/questions.yaml").read_text(encoding="utf-8"))["questions"]:
             if a.only and q["id"] not in a.only.split(","): continue
-            x = me.ask(q["ask"]); print(q["id"], "->", "withheld: " + x["withheld"][0] if "withheld" in x else x["answer"][:120])
+            try: x = me.ask(q["ask"])
+            except Exception as e:
+                errors += 1; print(q["id"], "-> ERROR", str(e)[:200])
+                if errors == 3: sys.exit("Stopped after three errors. Check the key, the model name and the credit.")
+                continue
+            print(q["id"], "->", "withheld: " + x["withheld"][0] if "withheld" in x else x["answer"][:120])
             with open(a.exam, "a", encoding="utf-8") as f: f.write(json.dumps({"id": q["id"], **x}, ensure_ascii=False) + "\n")
         return
     if not a.question: p.error("write a question, or use --exam")
