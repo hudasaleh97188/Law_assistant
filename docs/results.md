@@ -21,6 +21,8 @@ python evals/score_lists.py --db "..."
 
 The AI picked the right law 133 times. With five results, picking the law first won 8 questions that plain vectors had missed and lost 15 that they had found. With ten results it won 2 and lost 15. The AI that picked was the same model that wrote the questions, in a separate conversation, and it saw only the names of the laws and topics.
 
+![Right article in the first five results: word search 62, vectors 123, an AI picks the law first 116](pictures/3_fair_test.png)
+
 The older set of 36 questions was written by the author of the topics. There, picking the law first is a little ahead: 32 against 29 with five results, 32 against 31 with ten, 33 against 34 with twenty.
 
 **A correction.** The first version of this comparison said "ontology 34, plain vectors 29" out of 36. That was not fair. Plain search could return five articles, while the other side could return up to ten, plus every article under a topic. With equal numbers of results the lead almost disappears, and on the 150 independent questions it is gone.
@@ -40,11 +42,15 @@ What this does not show:
 | As many results as the chapter has articles | 58% | 11 of 167 |
 | Three times as many results | 79% | 64 of 167 |
 
+![167 chapters by the share of their articles that the search found](pictures/4_complete_lists.png)
+
 The answer key is the law's own chapter. The ontology takes its topics from the same chapters, so it has these lists by design. This is not a race between the two. It shows how much a search leaves out without saying so. A chapter can hold an article about something else, and an article of another law counts as wrong, so 100% is not quite reachable.
 
 ## 3. Old and new text
 
 67 texts were replaced by an amendment. The similarity between an old text and today's text is 0.98 (middle value). Two random articles have 0.52. With old and new texts in one pile, a search by the article's heading puts the old text above today's text 35 times out of 67.
+
+![Article 60 of the Labour Law: the fine changed, the vector hardly did](pictures/5_old_and_new.png)
 
 ## 4. With one law and with 30
 
@@ -62,6 +68,17 @@ The answer key is the law's own chapter. The ontology takes its topics from the 
 | Is the exam itself right? | A lawyer reads `evals/questions.yaml` | **Not done yet** |
 
 The exam has counts, complete lists, single facts, everyday wording, questions that need two articles, penalties, links, the law on an earlier day, and traps, where the right answer is "no" or "the law does not say". An answer is a **serious mistake** if it invents an article or a quote, answers something the law does not say, or says something is missing when it is there.
+
+## 6. What the database holds
+
+```sql
+SELECT count(*) FROM articles_on();                                                                     -- 4,164 articles in force
+SELECT count(*) FROM article WHERE valid_to IS NOT NULL;                                                -- 67 earlier texts
+SELECT count(*) FROM article_cites;                                                                     -- 494 links between articles
+SELECT count(*) FROM law_link WHERE relation = 'repeals';                                               -- 23 repeals
+SELECT count(*) FROM articles_on() WHERE by_chapter AND NOT topics_checked;                             -- 3,032 topics from chapters
+SELECT count(*) FROM articles_on() WHERE scope = 'law' AND NOT by_chapter AND NOT topics_checked;       -- 1,042 without a topic yet
+```
 
 ## Test it yourself
 

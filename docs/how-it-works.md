@@ -2,6 +2,8 @@
 
 ## One row per article
 
+![One article in the database: its text and vector, then the dates, topic and fines that the ontology adds](pictures/2_one_article.png)
+
 Plain RAG stores the text of each article and its vector. Here the same row also carries what the law itself says around that text.
 
 | Table | What it holds |
@@ -20,7 +22,7 @@ The view that matters most is `articles_on('2022-06-01')`: the law as it stood o
 ## How an article gets its place
 
 1. **Code, no AI.** The law, its dates, the article, chapter and definitions. The earlier texts and the decree that replaced each one. "Article (39) of this law". Which law repeals which.
-2. **The law's own chapters, no AI.** In the five big codes, the chapter heading gives the main topic ("Bribery", Articles 275 to 287). `knowledge/chapters.yaml` holds this.
+2. **The law's own chapters.** In the five big codes, the chapter heading gives the main topic ("Bribery", Articles 275 to 287). An AI assistant wrote that table from the headings (`knowledge/chapters.yaml`). No AI read the articles for it.
 3. **AI, last.** For the other laws an AI fills a fixed form (`tag.py`). Code sends it back if a quote is not in the article, an amount is not in its quote, or a topic is not on the list. Only the Labour Law has been read clause by clause so far.
 4. **A person checks** `knowledge/review/<law>.md` and corrects `knowledge/facts/<law>.yaml`. Until then every fact is marked as not reviewed.
 5. **The vector** goes into the same row.
