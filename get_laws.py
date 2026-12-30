@@ -81,15 +81,44 @@ ENGLISH = "One Two Three Four Five Six Seven Eight Nine Ten".split()
 
 def decree_articles(intro):
     """[(number, text)] for the issuing decree's own articles, which the site leaves out of its index."""
+    start = re.search(r"^\s*(نحن\s|مجلس الوزراء\s*:|We,)", intro, re.M)      # before this comes the page's own table of contents
+    if start: intro = intro[start.start():]
+    intro = intro.replace("\u0640", "")                                      # المـــادة is المادة with stretched letters
     names = {w: i for words in (ORDINALS, ENGLISH) for i, w in enumerate(words, 1)}
     head = re.compile(r"^[ \t]*(?:المادة|Article)[ \t]*\(?[ \t]*(" + "|".join(names) + r"|[0-9]+)[ \t]*\)?[ \t]*:?[ \t]*$", re.M | re.I)
     marks = [(m, names.get(m.group(1)) or names.get(m.group(1).title()) or int(m.group(1))) for m in head.finditer(intro)]
     out = []
     for i, (m, n) in enumerate(marks):
         text = intro[m.end():marks[i + 1][0].start() if i + 1 < len(marks) else len(intro)]
-        text = re.split(r"^[ \t]*(?:الباب|الكتاب|الفصل|Part|Book|Chapter|Preliminary)\b", text, flags=re.M)[0]
+        text = re.split(r"^[ \t]*(?:الباب|باب|الكتاب|الفصل|Part|Book|Chapter|Preliminary)\b", text, flags=re.M)[0]
         out.append((str(n), re.sub(r"\n\s*\n+", "\n", text).strip()))
     return out
+
+HEADING = re.compile(r"(الكتاب|الباب|الفصل|الفرع|القسم|المبحث|المطلب|(أولا|ثانيا|ثالثا|رابعا|خامسا|سادسا|سابعا|ثامنا|تاسعا|عاشرا)\b|[0-9٠-٩]+\s*[.\-]|[أ-ي]\s*[.\-])")
+
+def tidy(items):
+    """Drop the table of contents, which lists every heading a second time, and put headings that only the index has where they belong."""
+    parts = [i["label"] for i in items if i["kind"] == "part"]; half = len(parts) // 2
+    if half and parts[:half] == parts[half:]:
+        drop = half; kept = []
+        for i in items:
+            if i["kind"] == "part" and drop: drop -= 1
+            else: kept.append(i)
+        items = kept
+    plain = lambda s: re.sub(r"[\u064B-\u0652]", "", s)
+    split = []                                                     # "Chapter one: Bribery: Article (275)" is a chapter and an article
+    for i in items:
+        m = re.match(r"^(?!\s*الم\u0640*ادة)(.+?)\s*:\s*(الم\u0640*ادة\s*\(.*)$", i["label"]) if i["kind"] == "article" else None
+        if m: split += [i | {"kind": "part", "item": None, "label": h.strip(), "body": "", "prev": None} for h in m[1].split(" / ")] + [i | {"label": m[2]}]
+        elif split and i["kind"] == "article" and split[-1]["kind"] == "article" and (split[-1]["label"], split[-1]["body"]) == (i["label"], i["body"]): pass   # listed twice
+        else: split.append(i)
+    items = split
+    loose = [i for i in items if i["kind"] == "article" and not i["body"] and HEADING.match(plain(i["label"]))]
+    items = [i for i in items if not any(i is x for x in loose)]
+    for h in sorted(loose, key=lambda i: i["item"]):               # the site numbers headings and articles in reading order
+        at = next((n for n, i in enumerate(items) if i["kind"] == "article" and i["item"] > h["item"]), len(items))
+        items.insert(at, h | {"kind": "part", "item": None})
+    return items
 
 def load_everything(page):
     """The site loads articles in batches behind a 'Load more' link."""
@@ -125,7 +154,7 @@ def collect(page, db, base, law_id, lang, out, pause, want_pdf):
     facts = page.evaluate("""() => [...document.querySelectorAll('main h4')].slice(0, 6)
         .map(h => (h.parentElement.innerText || '').replace(/\\s+/g, ' ').trim()).join(' | ')""")
     keep(page, db, law_id, lang, "law")
-    got = page.evaluate(EXTRACT); items = got["items"]
+    got = page.evaluate(EXTRACT); items = tidy(got["items"])
     decree = decree_articles(got["intro"])
 
     digest, notes = None, []

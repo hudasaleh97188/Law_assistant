@@ -22,13 +22,13 @@ def check(name, ok, got=""):
     global bad; bad += not ok; print("ok  " if ok else "FAIL", name, "" if ok else f"\n       got {got}")
 def play(*steps): script[:] = steps; seen.clear(); return me.ask("سؤال")
 me = Assistant(a.db)
-art = dict(me.con.execute("SELECT number, item_id FROM article WHERE law_id=1541").fetchall()); good = "ثلاثين يومًا عن كل سنة من سنوات خدمته"
+art = dict(me.con.execute("SELECT number, item_id FROM articles_on() WHERE law_id=1541").fetchall()); good = "ثلاثين يومًا عن كل سنة من سنوات خدمته"
 answer = lambda item, quote, found=True: ("answer", {"found": found, "answer": "30", "citations": [{"item_id": item, "quote": quote}] if item else []})
 x = play(("query", {"sql": "SELECT number FROM articles_about('leave') WHERE is_main"}), answer(art["29"], good))
-check("a good answer passes, with its article", x["articles"] == [29] and x["found"], x); check("the query result reached the model", "35" in (seen[1] or ""), seen)
+check("a good answer passes, with its article", x["articles"] == ["1541:29"] and x["found"], x); check("the query result reached the model", "35" in (seen[1] or ""), seen)
 check("the note about the regulation is added by code", any("executive regulation" in n for n in x["notes"]), x)
 leave = [art[str(n)] for n in range(28, 36)]
-x = play(("articles_about", {"topic": "leave"}), ("answer", {"found": True, "answer": "8", "citations": [], "counted": leave})); check("a count carries its complete list", x["articles"] == list(range(28, 36)) and "8 articles are about" in seen[1], (x, seen[1]))
+x = play(("articles_about", {"topic": "leave"}), ("answer", {"found": True, "answer": "8", "citations": [], "counted": leave})); check("a count carries its complete list", x["articles"] == [f"1541:{n}" for n in range(28, 36)] and "8 articles are about" in seen[1], (x, seen[1]))
 play(("articles_about", {"topic": "gratuity"}), answer(art["29"], good)); check("a wrong topic key gets a hint", "end_of_service_pay" in seen[1], seen[1])
 play(("query", {"sql": "SELECT count(*) FROM article WHERE body LIKE '%إجازات%'"}), answer(art["29"], good)); check("counting a subject by spelling gets a warning", "one spelling only" in seen[1], seen[1])
 play(("query", {"sql": "DELETE FROM article"}), answer(art["29"], good)); check("DELETE is refused", "Only one SELECT" in seen[1], seen[1])
@@ -41,7 +41,7 @@ x = play(*[answer(999999, good)] * 3); check("an invented article is withheld", 
 x = play(*[answer(None, "")] * 3); check("an answer without a source is withheld", "withheld" in x, x)
 x = play(*[answer(None, "", found=False)] * 3); check("'not there' without looking is refused", "without looking" in seen[1] and "withheld" in x, x)
 x = play(("query", {"sql": "SELECT 1"}), answer(None, "", found=False)); check("'the law does not say' is allowed without a source", not x["found"] and "withheld" not in x, x)
-x = play("30 days", answer(art["29"], good)); check("plain text is not accepted as an answer", x["articles"] == [29], x)
+x = play("30 days", answer(art["29"], good)); check("plain text is not accepted as an answer", x["articles"] == ["1541:29"], x)
 x = play(); check("it stops at the step limit", "withheld" in x, x)
 if a.owner:
     try: Assistant(a.owner); check("it refuses to start with a login that can write", False)

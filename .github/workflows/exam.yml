@@ -6,7 +6,7 @@ on:
     inputs:
       model: {description: "Model name", default: "claude-sonnet-5-6", required: true}
       base_url: {description: "Service address", default: "https://api.anthropic.com/v1/", required: true}
-      only: {description: "Only these question ids, separated by commas (empty = all 49)", default: "", required: false}
+      only: {description: "Only these question ids, separated by commas (empty = all)", default: "", required: false}
 permissions: {contents: write}
 concurrency: exam
 jobs:
@@ -35,6 +35,8 @@ jobs:
         run: |
           python build.py --db "$OWNER"
           python tests/test_ontology.py --db "$OWNER"
+          python tests/test_corpus.py
+          python tests/test_exam.py --db "$OWNER"
           python tests/test_agent.py --db "$AGENT" --owner "$OWNER"
           python evals/check_data.py --db "$OWNER"
       - name: Take the exam

@@ -1,0 +1,77 @@
+# A second reading by NVIDIA Nemotron 3 Ultra (free on OpenRouter), 30 December 2026. It saw topics.yaml and the articles, not our tags.
+law: 1541
+articles:
+  1: {about: [definitions], touches: []}
+  2: {about: [objectives], touches: []}
+  3: {about: [scope], touches: []}
+  4: {about: [equality], touches: [women]}
+  5: {about: [juveniles], touches: []}
+  6: {about: [recruitment], touches: [work_permit]}
+  7: {about: [work_patterns], touches: [part_time, remote_work]}
+  8: {about: [contract_form], touches: []}
+  9: {about: [probation], touches: [work_permit_ban]}
+  10: {about: [non_compete], touches: [claim_time_limit]}
+  11: {about: [outsourcing], touches: []}
+  12: {about: [other_work], touches: [housing]}
+  13: {about: [employer_duties], touches: [housing, safety, wages, final_payment]}
+  14: {about: [forced_work_harassment], touches: []}
+  15: {about: [worker_death], touches: [end_of_service_pay, final_payment]}
+  16: {about: [worker_duties], touches: [work_secrets, housing, safety]}
+  17: {about: [normal_hours], touches: [remote_work, part_time]}
+  18: {about: [breaks], touches: []}
+  19: {about: [overtime], touches: [weekly_rest]}
+  20: {about: [normal_hours], touches: []}
+  21: {about: [weekly_rest], touches: []}
+  22: {about: [wage_payment], touches: []}
+  23: {about: [pay_types], touches: []}
+  24: {about: [pay_types], touches: []}
+  25: {about: [wage_deductions], touches: [wages, discipline]}
+  26: {about: [employer_duties], touches: [wages]}
+  27: {about: [minimum_wage], touches: [wages]}
+  28: {about: [public_holidays], touches: [wages]}
+  29: {about: [annual_leave], touches: [wages, part_time, probation]}
+  30: {about: [maternity_leave], touches: [women, disability, wages, termination, breaks]}
+  31: {about: [sick_leave], touches: [wages, probation, termination]}
+  32: {about: [bereavement_leave, parental_leave, national_service_leave, study_leave], touches: [wages]}
+  33: {about: [unpaid_leave], touches: [service_period, wages]}
+  34: {about: [unlawful_absence], touches: [wages, leave]}
+  35: {about: [notice], touches: [termination, leave]}
+  36: {about: [safety], touches: [health_safety]}
+  37: {about: [work_injury], touches: [wages, end_of_service_pay]}
+  38: {about: [work_injury], touches: []}
+  39: {about: [discipline], touches: [wage_deductions, work_suspension, termination]}
+  40: {about: [work_suspension], touches: [discipline, wages]}
+  41: {about: [discipline], touches: []}
+  42: {about: [ending_cases], touches: [termination, worker_death, medical_unfitness, work_permit]}
+  43: {about: [notice], touches: [termination, wages, changing_employer]}
+  44: {about: [dismissal_without_notice], touches: [discipline, termination, changing_employer, work_permit]}
+  45: {about: [leaving_without_notice], touches: [termination, employer_duties, forced_work_harassment, safety, other_work]}
+  46: {about: [medical_unfitness], touches: [termination, leave]}
+  47: {about: [unlawful_dismissal], touches: [termination, end_of_service_pay, notice]}
+  48: {about: [business_transfer], touches: [contract, employer_duties]}
+  49: {about: [changing_employer], touches: [termination, work_permit]}
+  50: {about: [unlawful_absence], touches: [work_permit_ban, recruitment]}
+  51: {about: [end_of_service_pay], touches: [wages, service_period, wage_deductions]}
+  52: {about: [end_of_service_pay], touches: [work_patterns, part_time, executive_regulation]}
+  53: {about: [final_payment], touches: []}
+  54: {about: [individual_disputes], touches: [claim_time_limit, decision_appeals, authority_powers]}
+  55: {about: [court_fees], touches: [authority_powers]}
+  56: {about: [collective_disputes], touches: [authority_powers]}
+  57: {about: [inspection], touches: [authority_powers]}
+  58: {about: [penalties], touches: []}
+  59: {about: [penalties], touches: [work_permit, inspection, work_secrets]}
+  60: {about: [penalties], touches: [work_permit, recruitment, business_transfer, juveniles, emiratisation, settlement]}
+  61: {about: [penalties], touches: [authority_powers]}
+  62: {about: [penalties], touches: []}
+  63: {about: [penalties], touches: []}
+  64: {about: [repeat_offence], touches: [penalties]}
+  65: {about: [minimum_rights, transition, final_payment, notice], touches: [contract_form, forced_work_harassment, employer_duties]}
+  66: {about: [language], touches: [contract_form]}
+  67: {about: [counting_periods], touches: []}
+  68: {about: [transition], touches: [contract_form, end_of_service_pay]}
+  69: {about: [decision_appeals], touches: [executive_regulation]}
+  70: {about: [authority_powers], touches: [emiratisation, disability, recruitment]}
+  71: {about: [authority_powers], touches: [recruitment, employer_duties]}
+  72: {about: [executive_regulation], touches: [authority_powers]}
+  73: {about: [repeals], touches: [transition]}
+  74: {about: [entry_into_force], touches: []}

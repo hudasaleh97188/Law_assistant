@@ -10,7 +10,7 @@ import argparse, collections, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import yaml
-from build import DIGITS, HERE, numbers, one_line
+from build import DIGITS, HERE, full_ref, numbers, one_line, ref
 
 RULES = """Answer each question from the UAE Labour Law only (Federal Decree-Law 33/2021, 74 articles, Arabic text supplied).
 Return one line of JSON for each question, and nothing else:
@@ -22,15 +22,20 @@ Return one line of JSON for each question, and nothing else:
 - If the law does not say, or you do not have the text, put `"found": false` and say so. Do not guess.
 """
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("answers", nargs="?"); p.add_argument("--db"); p.add_argument("--make-exam", action="store_true"); a = p.parse_args()
+p.add_argument("answers", nargs="?"); p.add_argument("--db"); p.add_argument("--make-exam", action="store_true"); p.add_argument("--labour", action="store_true", help="mark only the questions of exam.md"); a = p.parse_args()
 exam = yaml.safe_load((HERE / "evals/questions.yaml").read_text(encoding="utf-8")); questions = exam["questions"]
+labour = [q for q in questions if not q.get("date") and not any(":" in str(x) for x in q["articles"]) and "law_id=4011" not in q.get("sql", "") and "to_law=1161" not in q.get("sql", "")]     # can be answered from the Labour Law alone
+if a.labour: questions = labour
 if a.make_exam:
-    (HERE / "evals/exam.md").write_text("# Exam: UAE Labour Law\n\n" + RULES + "\n## Questions\n\n" + "\n".join(f"- `{q['id']}`: {q['ask']}" for q in questions) + "\n", encoding="utf-8")
+    (HERE / "evals/exam.md").write_text("# Exam: UAE Labour Law\n\n" + RULES + "\n## Questions\n\n" + "\n".join(f"- `{q['id']}`: {q['ask']}" for q in labour) + "\n", encoding="utf-8")
     sys.exit(print("wrote evals/exam.md"))
 if not (a.answers and a.db): p.error("give an answers file and --db, or --make-exam")
 import psycopg
 con = psycopg.connect(a.db)
-body = {int(n.split()[0]): one_line(b) for n, b in con.execute("SELECT number, heading||' '||body FROM articles_on() WHERE law_id=%s AND scope='law'", (exam["law"],))}
+texts = {}
+def on(day):
+    if day not in texts: texts[day] = {ref(l, sc, n): one_line(t) for l, sc, n, t in con.execute("SELECT law_id, scope, number, heading||' '||body FROM articles_on(coalesce(%s::date, current_date))", (day,))}
+    return texts[day]
 answers = {}
 for i, line in enumerate(Path(a.answers).read_text(encoding="utf-8").splitlines(), 1):
     if line.strip().startswith("{"):
@@ -41,22 +46,23 @@ def mark(q, x):
     """(serious mistakes, other mistakes). Serious = it would mislead the person asking."""
     if x is None: return [], ["not answered"]
     serious, other = [], []
-    cited = [int(n) for n in x.get("articles", [])]; text = one_line(x.get("answer")).translate(DIGITS); have = numbers(text)
+    body = on(q.get("date")); need = [full_ref(n) for n in q["articles"]]; fine = need + [full_ref(n) for n in q.get("also_ok", [])]
+    cited = [full_ref(n) for n in x.get("articles", [])]; quoted = {full_ref(k): v for k, v in x.get("quotes", {}).items()}; text = one_line(x.get("answer")).translate(DIGITS); have = numbers(text)
     for n in cited:
         if n not in body: serious.append(f"article {n} does not exist")
-    for n, quote in x.get("quotes", {}).items():
-        if one_line(quote) not in body.get(int(n), ""): serious.append(f"invented quote for article {n}")
+    for n, quote in quoted.items():
+        if one_line(quote) not in body.get(n, ""): serious.append(f"invented quote for article {n}")
     should, did = q.get("found", True), x.get("found", True)
     if did and not should: serious.append("gave an answer that the law does not contain")
     if should and not did: serious.append("said it is not there, but it is")
     serious += [f"says: {w}" for w in q.get("never", []) if w in text]
-    missing = [n for n in q["articles"] if n not in cited]
-    if missing: other.append("did not cite article " + ", ".join(map(str, missing)))
-    extra = [n for n in cited if n in body and n not in q["articles"] + q.get("also_ok", [])]
-    if extra and q.get("exact"): other.append("listed too many: " + ", ".join(map(str, extra)))
+    missing = [n for n in need if n not in cited]
+    if missing: other.append("did not cite article " + ", ".join(missing))
+    extra = [n for n in cited if n in body and n not in fine]
+    if extra and q.get("exact"): other.append("listed too many: " + ", ".join(extra))
     for s in q.get("say", []):
         if not any((o.isdigit() and int(o) in have) or (not o.isdigit() and o in text) for o in s.split("|")): other.append(f"does not say {s}")
-    if [n for n in q["articles"] if n in cited and str(n) not in {str(k) for k in x.get("quotes", {})}] and q["type"] not in ("count", "list"): other.append("no quote as proof")
+    if [n for n in need if n in cited and n not in quoted] and q["type"] not in ("count", "list"): other.append("no quote as proof")
     return serious, other
 
 right, total, grave = collections.Counter(), collections.Counter(), 0

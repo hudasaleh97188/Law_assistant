@@ -231,3 +231,302 @@ labour:
           {ar: منازعات العمل الفردية, en: Individual disputes, means: "A dispute between an employer and one worker."}
         collective_disputes:
           {ar: منازعات العمل الجماعية, en: Collective disputes, also: [إضراب], means: "A dispute between an employer and a group of workers."}
+
+# ── The five big codes. These topics follow the chapters of the laws themselves: chapters.yaml says which articles belong to each.
+
+civil_procedure:
+  ar: الإجراءات المدنية
+  en: "Civil procedure"
+  also: [المحكمة, قضية مدنية]
+  under:
+    cp_service: {ar: إعلان الأوراق القضائية وأحكام عامة, en: "Service of court papers and general rules", also: [الإعلان القضائي, التبليغ]}
+    cp_jurisdiction: {ar: اختصاص المحاكم المدنية, en: "Jurisdiction of civil courts", also: [المحكمة المختصة]}
+    cp_filing: {ar: رفع الدعوى وتقدير قيمتها, en: "Filing a case and its value", also: [صحيفة الدعوى, رفع قضية]}
+    cp_attendance: {ar: حضور الخصوم وغيابهم, en: "Attendance and absence of the parties"}
+    cp_representation: {ar: التوكيل بالخصومة, en: "Representation in court", also: [المحامي, توكيل محام]}
+    cp_prosecution_role: {ar: تدخل النيابة العامة في الدعوى المدنية, en: "Public prosecution in civil cases"}
+    cp_hearing: {ar: إجراءات الجلسة ونظامها, en: "Hearings"}
+    cp_defences: {ar: الدفوع, en: "Defences and objections", also: [الدفع بعدم الاختصاص]}
+    cp_joinder: {ar: الإدخال والتدخل والطلبات العارضة, en: "Joinder and counterclaims"}
+    cp_stay_lapse: {ar: وقف الخصومة وانقطاعها وسقوطها وتركها, en: "Stay, interruption and lapse of a case"}
+    judge_recusal: {ar: عدم صلاحية القضاة وردهم وتنحيتهم, en: "Recusal of judges", also: [رد القاضي]}
+    judge_liability: {ar: مخاصمة القضاة, en: "Claims against judges"}
+    cp_judgments: {ar: إصدار الأحكام وتصحيحها وتفسيرها, en: "Judgments, correction and interpretation"}
+    litigation_costs: {ar: مصروفات الدعوى, en: "Costs of the case", also: [أتعاب المحاماة]}
+    petition_orders: {ar: الأوامر على العرائض, en: "Orders on petition"}
+    payment_orders: {ar: أوامر الأداء, en: "Payment orders", also: [أمر أداء, شيك]}
+    offer_deposit: {ar: العرض والإيداع, en: "Tender and deposit"}
+    remote_litigation: {ar: التقاضي عن بعد, en: "Remote court procedures", also: [المحاكمة عن بعد]}
+    civil_appeals:
+      ar: الطعن في الأحكام المدنية
+      en: "Challenging civil judgments"
+      also: [طرق الطعن]
+      under:
+        cp_appeal: {ar: الاستئناف المدني, en: "Civil appeal"}
+        cp_reconsideration: {ar: التماس إعادة النظر, en: "Petition for reconsideration"}
+        cp_cassation: {ar: النقض المدني, en: "Civil cassation", also: [الطعن بالنقض, التمييز]}
+    enforcement:
+      ar: التنفيذ المدني
+      en: "Civil enforcement"
+      also: [تنفيذ الحكم]
+      under:
+        enforcement_judge: {ar: قاضي التنفيذ, en: "Enforcement judge"}
+        writ_of_execution: {ar: السند التنفيذي, en: "Writ of execution", also: [الصيغة التنفيذية]}
+        urgent_enforcement: {ar: النفاذ المعجل, en: "Provisional enforcement"}
+        foreign_judgments: {ar: تنفيذ الأحكام الأجنبية, en: "Foreign judgments", also: [حكم أجنبي]}
+        family_enforcement: {ar: تنفيذ أحكام الأحوال الشخصية, en: "Enforcement in family matters", also: [النفقة, الحضانة]}
+        enforcement_steps: {ar: إجراءات التنفيذ وإشكالاته, en: "Enforcement steps and objections", also: [إشكال في التنفيذ]}
+        attachment:
+          ar: الحجوز
+          en: "Attachment of assets"
+          also: [الحجز, حجز الحساب]
+          under:
+            precautionary_attachment: {ar: الحجز التحفظي, en: "Precautionary attachment"}
+            third_party_attachment: {ar: حجز ما للمدين لدى الغير, en: "Attachment with third parties", also: [حجز الراتب, حجز الحساب البنكي]}
+            movables_attachment: {ar: حجز المنقول, en: "Attachment of movables"}
+            shares_attachment: {ar: حجز الأسهم والسندات, en: "Attachment of shares"}
+            property_attachment: {ar: الحجز على العقار وبيعه, en: "Attachment and sale of real estate", also: [المزاد]}
+        sale_proceeds: {ar: توزيع حصيلة التنفيذ, en: "Distribution of proceeds"}
+        specific_enforcement: {ar: التنفيذ العيني, en: "Specific enforcement", also: [الإخلاء]}
+        debtor_detention: {ar: حبس المدين, en: "Detention of the debtor"}
+        travel_ban: {ar: منع المدين من السفر, en: "Travel ban on a debtor", also: [منع سفر]}
+
+criminal_procedure:
+  ar: الإجراءات الجزائية
+  en: "Criminal procedure"
+  also: [القضية الجزائية, الشرطة]
+  under:
+    crp_general: {ar: أحكام عامة في الإجراءات الجزائية, en: "General rules of criminal procedure"}
+    criminal_case: {ar: الدعوى الجزائية وانقضاؤها, en: "The criminal case and its end", also: [الشكوى الجزائية, التنازل]}
+    civil_claim_in_criminal: {ar: الدعوى المدنية أمام المحكمة الجزائية, en: "Civil claim in a criminal case"}
+    judicial_police: {ar: مأمورو الضبط القضائي وجمع الأدلة, en: "Judicial police and evidence"}
+    flagrante: {ar: التلبس بالجريمة, en: "Caught in the act"}
+    arrest: {ar: القبض على المتهم, en: "Arrest", also: [الاعتقال, التوقيف]}
+    search_seizure: {ar: التفتيش, en: "Search", also: [تفتيش البيت]}
+    prosecution_investigation: {ar: تحقيق النيابة العامة, en: "Investigation by the prosecution", also: [الحبس الاحتياطي, الكفالة الجزائية]}
+    charge_decision: {ar: التصرف في التهمة والدعوى, en: "Decision on the charge", also: [حفظ القضية]}
+    investigation_appeals: {ar: استئناف أوامر التحقيق, en: "Appeal against investigation orders"}
+    crp_jurisdiction: {ar: اختصاص المحاكم الجزائية, en: "Jurisdiction of criminal courts"}
+    crp_trial: {ar: إجراءات المحاكمة الجزائية, en: "Criminal trial"}
+    crp_judgment: {ar: الحكم الجزائي, en: "Criminal judgment"}
+    nullity: {ar: البطلان, en: "Nullity of procedures"}
+    criminal_appeals:
+      ar: الطعن في الأحكام الجزائية
+      en: "Challenging criminal judgments"
+      under:
+        crp_opposition: {ar: المعارضة, en: "Opposition to a judgment in absence", also: [حكم غيابي]}
+        crp_appeal: {ar: الاستئناف الجزائي, en: "Criminal appeal"}
+        crp_cassation: {ar: النقض الجزائي, en: "Criminal cassation"}
+        retrial: {ar: إعادة النظر الجزائية, en: "Retrial"}
+    final_judgments: {ar: قوة الأحكام الباتة, en: "Force of final judgments"}
+    sentence_enforcement:
+      ar: تنفيذ الأحكام الجزائية
+      en: "Carrying out sentences"
+      under:
+        death_penalty: {ar: تنفيذ عقوبة الإعدام, en: "Death penalty"}
+        prison_sentences: {ar: تنفيذ العقوبات المقيدة للحرية, en: "Prison sentences", also: [السجن]}
+        measures_enforcement: {ar: تنفيذ التدابير, en: "Carrying out criminal measures"}
+        fine_collection: {ar: تسوية المبالغ المحكوم بها, en: "Collecting fines and sums"}
+        sentence_lapse: {ar: سقوط العقوبة بمضي المدة, en: "Lapse of a sentence"}
+    lost_papers: {ar: فقد الأوراق, en: "Lost case papers"}
+    penal_order: {ar: الأمر الجزائي, en: "Penal order"}
+    penal_settlement: {ar: التسوية الجزائية, en: "Penal settlement"}
+    electronic_monitoring: {ar: الوضع تحت المراقبة الإلكترونية, en: "Electronic monitoring", also: [السوار الإلكتروني]}
+
+criminal_law:
+  ar: القواعد العامة للجرائم والعقوبات
+  en: "General criminal law"
+  under:
+    cr_principles: {ar: مبادئ قانون الجرائم والعقوبات, en: "Principles of criminal law"}
+    cr_scope: {ar: سريان القانون الجزائي زمانا ومكانا, en: "Reach of criminal law in time and place"}
+    crime_types: {ar: أنواع الجرائم, en: "Types of crimes", also: [جناية, جنحة, مخالفة]}
+    crime_elements: {ar: أركان الجريمة والشروع, en: "Elements of a crime and attempt", also: [القصد الجنائي]}
+    complicity: {ar: المشاركة الإجرامية, en: "Taking part in a crime", also: [الشريك]}
+    justification: {ar: أسباب الإباحة, en: "Lawful excuses", also: [الدفاع عن النفس, الدفاع الشرعي]}
+    criminal_capacity: {ar: المسؤولية الجزائية وموانعها, en: "Criminal responsibility", also: [الجنون, السكر, الإكراه]}
+    main_punishments: {ar: العقوبات الأصلية, en: "Main punishments"}
+    extra_punishments: {ar: العقوبات الفرعية, en: "Additional punishments", also: [المصادرة, الإبعاد]}
+    suspended_sentence: {ar: وقف تنفيذ العقوبة, en: "Suspended sentence"}
+    several_crimes: {ar: تعدد الجرائم والعقوبات, en: "Several crimes together"}
+    mitigation: {ar: الأعذار والظروف المخففة, en: "Mitigating circumstances"}
+    aggravation: {ar: الظروف المشددة, en: "Aggravating circumstances"}
+    criminal_measures: {ar: التدابير الجزائية, en: "Criminal measures", also: [الإبعاد]}
+    social_defence: {ar: الدفاع الاجتماعي, en: "Social defence measures", also: [المرض العقلي]}
+    pardon: {ar: العفو, en: "Pardon"}
+
+crimes:
+  ar: الجرائم
+  en: "Crimes"
+  under:
+    state_security: {ar: الجرائم الماسة بأمن الدولة, en: "Crimes against state security"}
+    economy_crimes: {ar: الجرائم الماسة بالاقتصاد الوطني, en: "Crimes against the economy"}
+    counterfeiting: {ar: تزييف العملة, en: "Counterfeiting money", also: [عملة مزورة]}
+    forgery: {ar: التزوير, en: "Forgery", also: [مستند مزور, تزوير توقيع]}
+    embezzlement: {ar: الاختلاس والإضرار بالمال العام, en: "Embezzlement of public money"}
+    strike_public: {ar: الإضراب والإخلال بسير العمل, en: "Strikes and disrupting public work"}
+    bribery: {ar: الرشوة, en: "Bribery"}
+    abuse_of_office: {ar: استغلال الوظيفة وإساءة استعمال السلطة, en: "Abuse of office"}
+    assault_officials: {ar: التعدي على الموظفين, en: "Attacks on public officials", also: [إهانة موظف]}
+    impersonation: {ar: انتحال الوظائف والصفات, en: "Impersonation"}
+    perjury: {ar: شهادة الزور واليمين الكاذبة, en: "Perjury"}
+    influencing_courts: {ar: التأثير في القضاء, en: "Influencing the courts"}
+    obstructing_justice: {ar: تعطيل الإجراءات القضائية, en: "Obstructing justice"}
+    failure_to_report: {ar: الامتناع عن التبليغ عن الجرائم, en: "Failure to report a crime"}
+    false_report: {ar: البلاغ الكاذب, en: "False report", also: [بلاغ كيدي]}
+    seals: {ar: فض الأختام, en: "Breaking seals"}
+    escape: {ar: فرار المتهمين والمحكوم عليهم, en: "Escape from custody"}
+    transport_attacks: {ar: الاعتداء على وسائل المواصلات والمرافق العامة, en: "Attacks on transport and utilities"}
+    arson: {ar: الحريق, en: "Arson"}
+    religion_crimes: {ar: الجرائم الماسة بالعقائد والشعائر الدينية, en: "Crimes against religion"}
+    family_crimes: {ar: الجرائم الماسة بالأسرة, en: "Crimes against the family"}
+    killing_injury: {ar: المساس بحياة الإنسان وسلامة بدنه, en: "Killing and bodily harm", also: [القتل, الضرب]}
+    unlawful_detention: {ar: الاعتداء على الحرية, en: "Crimes against freedom", also: [الخطف, الحجز]}
+    endangerment: {ar: التعريض للخطر, en: "Endangering people"}
+    threats: {ar: التهديد, en: "Threats", also: [ابتزاز]}
+    sexual_crimes: {ar: الجرائم الواقعة على العرض, en: "Sexual crimes", also: [الاغتصاب, هتك العرض, التحرش]}
+    reputation_crimes: {ar: الجرائم الواقعة على السمعة, en: "Crimes against reputation", also: [السب, القذف, الخصوصية, defamation]}
+    theft: {ar: السرقة, en: "Theft"}
+    fraud: {ar: الاحتيال, en: "Fraud", also: [النصب]}
+    breach_of_trust: {ar: خيانة الأمانة, en: "Breach of trust"}
+    receiving_stolen: {ar: إخفاء الأشياء المتحصلة من جريمة, en: "Receiving stolen goods"}
+    usury: {ar: الإقراض بفائدة, en: "Lending at interest", also: [الربا]}
+    gambling: {ar: ألعاب القمار, en: "Gambling"}
+    property_damage: {ar: إتلاف المال, en: "Damage to property", also: [تخريب]}
+    trespass: {ar: انتهاك حرمة ملك الغير, en: "Trespass"}
+    begging: {ar: التسول, en: "Begging"}
+
+companies:
+  ar: الشركات التجارية
+  en: "Commercial companies"
+  also: [الشركة, تأسيس شركة]
+  under:
+    company_basics: {ar: ماهية الشركة وأشكالها, en: "What a company is and its forms"}
+    company_formation: {ar: تأسيس الشركة وإدارتها, en: "Forming and running a company", also: [عقد التأسيس]}
+    company_registrar: {ar: مسجل الشركات, en: "Companies registrar"}
+    partnership_company: {ar: شركة التضامن, en: "General partnership"}
+    limited_partnership: {ar: شركة التوصية البسيطة, en: "Limited partnership"}
+    llc:
+      ar: الشركة ذات المسؤولية المحدودة
+      en: "Limited liability company"
+      also: [LLC, ذ.م.م]
+      under:
+        llc_formation: {ar: تأسيس الشركة ذات المسؤولية المحدودة, en: "Forming an LLC", also: [رأس مال الشركة, حصص الشركاء]}
+        llc_management: {ar: إدارة الشركة ذات المسؤولية المحدودة, en: "Managing an LLC", also: [المدير]}
+        llc_assembly: {ar: الجمعية العمومية للشركة ذات المسؤولية المحدودة, en: "LLC general assembly"}
+    pjsc:
+      ar: شركة المساهمة العامة
+      en: "Public joint stock company"
+      under:
+        pjsc_formation: {ar: تأسيس شركة المساهمة العامة, en: "Forming a public company", also: [الاكتتاب]}
+        pjsc_management: {ar: إدارة شركة المساهمة العامة, en: "Managing a public company", also: [مجلس الإدارة]}
+        pjsc_assembly: {ar: الجمعيات العمومية لشركة المساهمة, en: "Shareholder meetings"}
+        pjsc_capital: {ar: رأس مال شركة المساهمة العامة, en: "Capital of a public company"}
+        shares_bonds: {ar: الأسهم والسندات والصكوك, en: "Shares, bonds and sukuk"}
+        pjsc_finances: {ar: مالية شركة المساهمة العامة, en: "Finances of a public company", also: [الأرباح]}
+        auditors: {ar: مدققو الحسابات, en: "Auditors"}
+    private_jsc: {ar: شركة المساهمة الخاصة, en: "Private joint stock company"}
+    holding_company: {ar: الشركات القابضة, en: "Holding companies"}
+    investment_funds: {ar: صناديق الاستثمار, en: "Investment funds"}
+    company_conversion: {ar: تحول الشركات, en: "Changing the form of a company"}
+    merger: {ar: الاندماج, en: "Merger"}
+    company_division: {ar: تقسيم الشركة, en: "Splitting a company"}
+    acquisition: {ar: الاستحواذ, en: "Acquisition"}
+    company_dissolution: {ar: انقضاء الشركات, en: "End of a company", also: [إغلاق الشركة, خسائر الشركة]}
+    liquidation: {ar: تصفية الشركة, en: "Liquidation"}
+    foreign_companies: {ar: الشركات الأجنبية, en: "Foreign companies", also: [فرع شركة أجنبية]}
+    company_inspection: {ar: الرقابة والتفتيش على الشركات, en: "Supervising companies"}
+    company_penalties: {ar: الجرائم والعقوبات في قانون الشركات, en: "Company offences", also: [غرامات الشركات]}
+
+civil_law:
+  ar: المعاملات المدنية
+  en: "Civil law"
+  also: [القانون المدني]
+  under:
+    cl_application: {ar: تطبيق القانون وسريانه, en: "Applying the civil law in time and place"}
+    legal_maxims: {ar: القواعد الفقهية التفسيرية, en: "Legal maxims"}
+    natural_person: {ar: الشخص الطبيعي, en: "Natural persons", also: [الأهلية, سن الرشد]}
+    legal_person: {ar: الأشخاص الاعتباريون, en: "Legal persons"}
+    things_property: {ar: الأموال والأشياء, en: "Property and things"}
+    using_rights: {ar: استعمال الحق وأقسامه, en: "Using a right", also: [إساءة استعمال الحق]}
+    contracts:
+      ar: العقد
+      en: "Contracts in general"
+      also: [العقود]
+      under:
+        contract_interpretation: {ar: تفسير العقد, en: "Interpreting a contract"}
+        negotiation: {ar: المفاوضات والالتزام بالإفصاح, en: "Negotiation and disclosure"}
+        contract_validity: {ar: أركان العقد وصحته وخياراته, en: "Formation, validity and options", also: [الإيجاب والقبول, الغش, الإكراه, الغلط]}
+        contract_effects: {ar: آثار العقد, en: "Effects of a contract", also: [القوة القاهرة, الظروف الطارئة]}
+        contract_end: {ar: انحلال العقد, en: "Ending a contract", also: [فسخ العقد]}
+    unilateral_act: {ar: التصرف الانفرادي, en: "Unilateral acts", also: [الوعد بجائزة]}
+    tort:
+      ar: الفعل الضار
+      en: "Harm and liability"
+      also: [التعويض, المسؤولية التقصيرية]
+      under:
+        own_acts: {ar: المسؤولية عن الأعمال الشخصية, en: "Liability for one's own acts"}
+        acts_of_others: {ar: المسؤولية عن فعل الغير, en: "Liability for others", also: [مسؤولية الأب, مسؤولية صاحب العمل]}
+        things_animals: {ar: مسؤولية حارس الأشياء والحيوان والبناء, en: "Liability for things, animals and buildings"}
+    unjust_enrichment: {ar: الفعل النافع, en: "Unjust enrichment", also: [قبض غير المستحق, الكسب بلا سبب]}
+    obligations:
+      ar: آثار الالتزام
+      en: "Obligations"
+      under:
+        performance: {ar: الوفاء بالالتزام, en: "Performance and payment", also: [المقاصة, سداد الدين]}
+        compulsory_performance: {ar: التنفيذ الجبري للالتزام, en: "Compulsory performance"}
+        securing_debts: {ar: وسائل ضمان تنفيذ الالتزام, en: "Protecting creditors"}
+        condition_term: {ar: الشرط والأجل والتخيير في الالتزام, en: "Conditions, terms and alternatives"}
+        joint_debts: {ar: التضامن وتعدد أطراف الالتزام, en: "Joint debtors and creditors"}
+        debt_transfer: {ar: انتقال الالتزام, en: "Transfer of debts and rights", also: [الحوالة, حوالة الحق]}
+        debt_end: {ar: الإبراء واستحالة التنفيذ, en: "Release and impossibility"}
+    sale:
+      ar: عقد البيع
+      en: "Sale"
+      also: [البيع والشراء]
+      under:
+        sale_formation: {ar: أركان عقد البيع, en: "Forming a sale"}
+        sale_effects: {ar: آثار البيع, en: "Effects of a sale", also: [العيب الخفي, ضمان العيوب, التسليم]}
+        special_sales: {ar: بعض أنواع البيوع, en: "Special kinds of sale"}
+    barter: {ar: عقد المقايضة, en: "Barter"}
+    gift: {ar: عقد الهبة, en: "Gifts", also: [الرجوع في الهبة]}
+    loan: {ar: عقد القرض, en: "Loans", also: [السلف]}
+    civil_partnership: {ar: عقد الشركة المدنية, en: "Civil partnership"}
+    mudaraba: {ar: عقد المضاربة, en: "Mudaraba"}
+    conciliation: {ar: عقد الصلح, en: "Settlement contract"}
+    lease:
+      ar: عقد الإيجار
+      en: "Lease"
+      also: [الإيجار, المستأجر, المؤجر]
+      under:
+        farm_lease: {ar: إيجار الأراضي الزراعية, en: "Farm land lease"}
+        special_leases: {ar: بعض أنواع الإيجار, en: "Special leases"}
+    loan_for_use: {ar: الإعارة, en: "Lending a thing for use"}
+    works_contract: {ar: عقد المقاولة, en: "Works and construction contract", also: [المقاول, البناء]}
+    civil_employment: {ar: عقد العمل في القانون المدني, en: "Employment in the civil code"}
+    agency: {ar: عقد الوكالة, en: "Agency and power of attorney", also: [الوكالة, الوكيل]}
+    deposit: {ar: عقد الإيداع, en: "Deposit", also: [الوديعة, أمانات]}
+    custodianship: {ar: عقد الحراسة, en: "Custodianship"}
+    prizes: {ar: المسابقة, en: "Competitions and prizes"}
+    annuity: {ar: الراتب مدى الحياة, en: "Life annuity"}
+    insurance: {ar: عقد التأمين, en: "Insurance contract", also: [التأمين, شركة التأمين]}
+    guarantee: {ar: عقد الكفالة, en: "Personal guarantee", also: [الكفيل]}
+    ownership:
+      ar: حق الملكية
+      en: "Ownership"
+      also: [الملكية, الجيران]
+      under:
+        co_ownership: {ar: الملكية على الشيوع, en: "Co-ownership", also: [القسمة, الشركاء في العقار]}
+        apartments: {ar: ملكية الطبقات والشقق, en: "Flats and owners' unions", also: [اتحاد الملاك]}
+        first_taking: {ar: إحراز المباحات, en: "Taking ownerless things"}
+        accession: {ar: الاتصال, en: "Accession"}
+        ownership_transfer: {ar: انتقال الملكية بالعقد, en: "Transfer by contract"}
+        preemption: {ar: الشفعة, en: "Pre-emption"}
+        possession: {ar: الحيازة, en: "Possession", also: [وضع اليد]}
+    estates: {ar: الميراث وتصفية التركة, en: "Estates", also: [الورثة, التركة]}
+    wills: {ar: الوصية, en: "Wills"}
+    usufruct: {ar: حق الانتفاع والاستعمال والسكنى, en: "Usufruct, use and habitation"}
+    musataha: {ar: حق المساطحة, en: "Musataha"}
+    easements: {ar: حقوق الارتفاق, en: "Easements", also: [حق المرور]}
+    mortgage: {ar: الرهن التأميني, en: "Mortgage", also: [رهن العقار, رهن البيت]}
+    pledge: {ar: الرهن الحيازي, en: "Pledge"}
+    priority_rights: {ar: حقوق الامتياز, en: "Priority rights"}

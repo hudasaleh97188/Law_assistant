@@ -41,7 +41,7 @@ check("the highest fine depends on the date", [col("SELECT max(max_aed)::int FRO
 check("the repealed law is gone after its repeal", [col("SELECT count(*) FROM articles_on(%s::date) WHERE law_id=1", d)[0] for d in ("2019-06-01", "2020-06-01")], [1, 0])
 check("a suspended article leaves and comes back", [col("SELECT count(*) FROM articles_on(%s::date) WHERE item_id=25", d)[0] for d in ("2022-06-01", "2023-06-01", "2024-06-01")], [1, 0, 1])
 check("a broad topic includes the narrower ones", col("SELECT item_id FROM articles_about('time_off','2025-01-01')"), [21, 23, 24, 25, 41])
-check("the count: main, touching, laws, checked, total", rows("SELECT main_articles,touching_articles,laws,articles_checked,articles_total FROM count_about('time_off','2025-01-01')"), [(4, 1, 2, 7, 8)])
+check("the count: main, touching, laws, checked, total", rows("SELECT main_articles,touching_articles,laws,articles_checked,articles_by_chapter,articles_total FROM count_about('time_off','2025-01-01')"), [(4, 1, 2, 7, 0, 8)])
 check("search never returns repealed text", 10 in col("SELECT item_id FROM search_articles('إجازة العامل')"), False)
 check("search ignores ال, endings and question words", col("SELECT item_id FROM search_articles('كم عدد أيام الإجازات؟')")[:1] in ([21], [41]), True)
 cur.execute("UPDATE article SET meaning = (SELECT array_agg(CASE WHEN i = abs(article.item_id) THEN 1 ELSE 0.001 END) FROM generate_series(1,1024) i)::vector")

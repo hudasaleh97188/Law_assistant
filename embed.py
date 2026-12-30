@@ -5,7 +5,7 @@
   python embed.py --model Qwen/Qwen3-Embedding-0.6B      # a second model, to compare
 
 It needs no database. It reads the law texts in this folder and writes vectors/<model>.npz.
-Only new or changed articles are done again. The model is downloaded once, from huggingface.co.
+Only new or changed articles are done again, and it can be stopped and started again. The model is downloaded once, from huggingface.co.
 The test questions in evals/questions.yaml get a vector too, so search can be scored on a computer without the model.
 """
 import argparse, sys, zlib
@@ -28,12 +28,12 @@ class Letters:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default="BAAI/bge-m3", help="or 'letters' for a test without a real model")
-    p.add_argument("--batch", type=int, default=8)
+    p.add_argument("--batch", type=int, default=8); p.add_argument("--fast", action="store_true", help="half the memory and about twice the speed, almost the same numbers")
     a = p.parse_args()
     if a.model == "letters": model = Letters()
     else:
         from sentence_transformers import SentenceTransformer
-        model = SentenceTransformer(a.model)
+        model = SentenceTransformer(a.model, model_kwargs={"dtype": "bfloat16"} if a.fast else None)
         model.max_seq_length = min(model.max_seq_length or 8192, 8192)      # room for the longest articles
     file = HERE / "vectors" / (Path(a.model).name.lower() + ".npz"); file.parent.mkdir(exist_ok=True)
     old = {}
@@ -47,11 +47,14 @@ def main():
     for what, texts, encode in (("articles", arts, model.encode_document), ("questions", asked, model.encode_query)):
         todo = [k for k in texts if k not in new]
         print(f"{what}: {len(texts)}, to do: {len(todo)}")
-        if todo:
-            v = np.asarray(encode([texts[k] for k in todo], batch_size=a.batch, normalize_embeddings=True, show_progress_bar=True), dtype="float32")
+        todo.sort(key=lambda k: len(texts[k]))                              # similar lengths together is much faster
+        for i in range(0, len(todo), 128):
+            part = todo[i:i + 128]
+            v = encode([texts[k] for k in part], batch_size=a.batch, normalize_embeddings=True, show_progress_bar=False, **({} if a.model == "letters" else {"convert_to_tensor": True}))
+            v = v if isinstance(v, np.ndarray) else v.float().cpu().numpy()
             if v.shape[1] != SIZE: sys.exit(f"{a.model} gives {v.shape[1]} numbers, but the database expects {SIZE}")
-            new.update(zip(todo, v))
-    np.savez_compressed(file, keys=np.array(list(new)), vectors=np.stack(list(new.values())).astype("float16"))
+            new.update(zip(part, v)); print(f"  {min(i + 128, len(todo))} of {len(todo)}", flush=True)
+            np.savez_compressed(file, keys=np.array(list(new)), vectors=np.stack(list(new.values())).astype("float16"))      # saved after each part, so it can be stopped
     print("saved", file.relative_to(HERE), f"{file.stat().st_size / 1e6:.1f} MB")
 
 if __name__ == "__main__":

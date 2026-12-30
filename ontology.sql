@@ -16,8 +16,10 @@ CREATE TABLE article(
   scope text NOT NULL DEFAULT 'law' CHECK (scope IN ('law','issuing_decree')),
   number text, section_path text, heading text, body text NOT NULL DEFAULT '',
   valid_from date, valid_to date, replaces int REFERENCES article,
+  start_known boolean NOT NULL DEFAULT true,           -- false: valid_from is the day the amending decree was ISSUED; it started to apply later
   amended boolean NOT NULL DEFAULT false,              -- the site says this article had an earlier text
   topics_checked boolean NOT NULL DEFAULT false,       -- has the tagging step read this article yet?
+  by_chapter boolean NOT NULL DEFAULT false,           -- its main topic comes from the law's own chapter heading; its clauses were not read one by one
   -- the article leaves details to the executive regulation, so an answer from it alone may be incomplete
   see_regulation boolean GENERATED ALWAYS AS (body ~ '(حدد|تقرر|بتحديد)\S*\s+(في\s+)?اللائحة التنفيذية') STORED);
 
@@ -27,7 +29,7 @@ CREATE TABLE definition(
 -- The approved list of legal topics, from broad to narrow.
 CREATE TABLE topic(
   topic text PRIMARY KEY, parent text REFERENCES topic, name_ar text UNIQUE NOT NULL, name_en text NOT NULL,
-  also_called text[] NOT NULL DEFAULT '{}', means text NOT NULL);
+  also_called text[] NOT NULL DEFAULT '{}', means text NOT NULL DEFAULT '');
 
 CREATE TABLE penalty(
   penalty_id serial PRIMARY KEY, item_id int NOT NULL REFERENCES article, clause text, punishes text,
@@ -49,10 +51,12 @@ CREATE TABLE article_change(
   action text NOT NULL CHECK (action IN ('replaces','adds','deletes','renumbers','suspends')),
   old_item int REFERENCES article, new_item int REFERENCES article,
   effective date NOT NULL, ends date,      -- ends: only for a suspension that is lifted
+  start_known boolean NOT NULL DEFAULT true,  -- false: `effective` is the day the decree was issued
   quote text, reviewed boolean NOT NULL DEFAULT false,
   CHECK (old_item IS NOT NULL OR new_item IS NOT NULL));
 CREATE TABLE article_cites(from_item int REFERENCES article, to_item int REFERENCES article, PRIMARY KEY(from_item, to_item));
 -- is_main: the article is about this topic. Otherwise one clause touches it, and `quote` is that clause.
+-- When the topic comes from the law's own chapters, `quote` is the chapter heading.
 CREATE TABLE article_topic(
   item_id int REFERENCES article, topic text REFERENCES topic, is_main boolean NOT NULL,
   quote text, reviewed boolean NOT NULL DEFAULT false,
@@ -91,26 +95,35 @@ CREATE VIEW link_problems AS
   UNION ALL SELECT 'law '||to_law, relation||' was recorded but the law still looks in force' FROM law_link k JOIN law l ON l.law_id = k.to_law
    WHERE relation IN ('repeals','supersedes') AND l.repealed_on IS DISTINCT FROM k.effective
   UNION ALL SELECT 'law '||law_id||' article '||number, 'the site shows an earlier text; we have only today''s, without its start date'
-   FROM article WHERE amended AND valid_from IS NULL;
+   FROM article WHERE amended AND valid_from IS NULL AND valid_to IS NULL;
+
+-- One law together with the regulations that carry it out: a search in the Labour Law must also see its executive regulation.
+CREATE FUNCTION law_family(in_law int) RETURNS SETOF int LANGUAGE sql STABLE AS $$
+  SELECT in_law UNION SELECT from_law FROM law_link WHERE to_law = in_law AND relation = 'implements' $$;
 
 -- Search by words.
-CREATE FUNCTION search_words(q text, k int DEFAULT 5, d date DEFAULT current_date)
+CREATE FUNCTION search_words(q text, k int DEFAULT 5, d date DEFAULT current_date, in_law int DEFAULT NULL)
 RETURNS TABLE(item_id int, law_id int, number text, heading text, score real) LANGUAGE sql STABLE AS $$
   SELECT a.item_id, a.law_id, a.number, a.heading, ts_rank(a.words, t.q)
   FROM articles_on(d) a, (SELECT replace((plainto_tsquery('arabic', ar_plain(x)) ||
                         plainto_tsquery('arabic', ar_plain(regexp_replace(x, 'ه\M', 'ة', 'g'))))::text, '&', '|')::tsquery AS q
      FROM (SELECT ar_question(q) AS x) y) t
-  WHERE a.words @@ t.q ORDER BY 5 DESC, 1 LIMIT k $$;
+  WHERE a.words @@ t.q AND (in_law IS NULL OR a.law_id IN (SELECT law_family(in_law))) ORDER BY 5 DESC, 1 LIMIT k $$;
 
 -- Search by meaning first, then add what only the words found. The two lists are kept apart on purpose: on the Labour Law
 -- exam, meaning alone found 13 of 13 everyday questions, and blending the ranks (reciprocal rank fusion) dropped that to 7.
-CREATE FUNCTION search_articles(q text, v vector DEFAULT NULL, k int DEFAULT 5, d date DEFAULT current_date)
+-- in_law: look inside one law and its regulations only. With 30 laws loaded, similar articles of other laws push the right one out of the first five.
+CREATE FUNCTION search_articles(q text, v vector DEFAULT NULL, k int DEFAULT 5, d date DEFAULT current_date, in_law int DEFAULT NULL)
 RETURNS TABLE(item_id int, law_id int, number text, heading text, found_by text, place bigint) LANGUAGE sql STABLE AS $$
-  WITH m AS (SELECT a.item_id, row_number() OVER (ORDER BY a.meaning <=> v, a.item_id) r FROM articles_on(d) a
-             WHERE v IS NOT NULL AND a.meaning IS NOT NULL ORDER BY a.meaning <=> v LIMIT k),
-       w AS (SELECT s.item_id, row_number() OVER (ORDER BY s.score DESC, s.item_id) r FROM search_words(q, CASE WHEN v IS NULL THEN k ELSE 3 END, d) s)
-  SELECT a.item_id, a.law_id, a.number, a.heading, CASE WHEN m.r IS NULL THEN 'words' WHEN w.r IS NULL THEN 'meaning' ELSE 'both' END, coalesce(m.r, k + w.r)
-  FROM m FULL JOIN w USING(item_id) JOIN article a USING(item_id) ORDER BY 6 $$;
+  WITH a AS (SELECT * FROM articles_on(d) x WHERE in_law IS NULL OR x.law_id IN (SELECT law_family(in_law))),
+       m AS (SELECT a.item_id, row_number() OVER (ORDER BY a.meaning <=> v, a.item_id) r FROM a
+             WHERE v IS NOT NULL AND a.meaning IS NOT NULL AND (in_law IS NULL OR a.law_id = in_law) ORDER BY a.meaning <=> v LIMIT k),
+       -- the best two from the regulations of that law, in places of their own
+       g AS (SELECT a.item_id, row_number() OVER (ORDER BY a.meaning <=> v, a.item_id) r FROM a
+             WHERE v IS NOT NULL AND a.meaning IS NOT NULL AND a.law_id <> in_law ORDER BY a.meaning <=> v LIMIT 2),
+       w AS (SELECT s.item_id, row_number() OVER (ORDER BY s.score DESC, s.item_id) r FROM search_words(q, CASE WHEN v IS NULL THEN k ELSE 3 END, d, in_law) s),
+       everything AS (SELECT item_id, 'meaning' how, r FROM m UNION ALL SELECT item_id, 'regulation', k + r FROM g UNION ALL SELECT item_id, 'words', k + 2 + r FROM w)
+  SELECT item_id, a.law_id, a.number, a.heading, string_agg(how, ' + ' ORDER BY r), min(r) FROM everything JOIN a USING(item_id) GROUP BY 1, 2, 3, 4 ORDER BY 6 $$;
 
 -- From the user's word to an approved topic.
 CREATE FUNCTION find_topic(term text) RETURNS TABLE(topic text, name_ar text, name_en text) LANGUAGE sql STABLE AS $$
@@ -127,9 +140,9 @@ RETURNS TABLE(item_id int, law_id int, number text, heading text, is_main boolea
 
 -- The count, plus how far it can be trusted.
 CREATE FUNCTION count_about(about text, d date DEFAULT current_date)
-RETURNS TABLE(main_articles bigint, touching_articles bigint, laws bigint, reviewed_by_person bigint, articles_checked bigint, articles_total bigint) LANGUAGE sql STABLE AS $$
+RETURNS TABLE(main_articles bigint, touching_articles bigint, laws bigint, reviewed_by_person bigint, articles_checked bigint, articles_by_chapter bigint, articles_total bigint) LANGUAGE sql STABLE AS $$
   SELECT count(*) FILTER (WHERE is_main), count(*) FILTER (WHERE NOT is_main), count(DISTINCT law_id), count(*) FILTER (WHERE reviewed),
-         (SELECT count(*) FROM articles_on(d) WHERE topics_checked), (SELECT count(*) FROM articles_on(d)) FROM articles_about(about, d) $$;
+         (SELECT count(*) FROM articles_on(d) WHERE topics_checked), (SELECT count(*) FROM articles_on(d) WHERE by_chapter AND NOT topics_checked), (SELECT count(*) FROM articles_on(d)) FROM articles_about(about, d) $$;
 
 -- Totals are calculated when asked, so they can never go stale.
 CREATE VIEW law_totals AS

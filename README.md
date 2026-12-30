@@ -4,41 +4,19 @@ Answers questions about UAE federal law from the text on [uaelegislation.gov.ae]
 One ontology in PostgreSQL holds the laws, the articles, the topics, the penalties and the links between them. The vectors sit inside it.
 It starts with the 30 laws in `laws_30.csv` and is built to grow to all of them.
 
-**Now:** the Labour Law (33/2021) is in, all 74 articles, with vectors. The agent is written. The other 29 laws need step 1.
+**Now:** all 30 laws are in: 4,164 articles, 67 earlier texts of amended articles, the links between laws, and a vector for every text. The Labour Law was read clause by clause for topics. The five big codes have their topics from their own chapters. The other 24 laws have no topics yet.
+
+You do not need steps 1 and 2 again unless a law changes or you add new ones.
 
 ## Step 1: get the law texts (on your own computer)
 
-The site refused the cloud server this was written on, so run this on a normal computer. You need Python 3.10 or newer.
+The site refused the cloud server this was written on, so this runs in a normal browser.
 
-```
-git clone https://github.com/hudasaleh97188/law_assistant
-cd law_assistant
-py -m pip install playwright
-py get_laws.py --limit 1
-```
+1. Open <https://uaelegislation.gov.ae/ar/legislations/1541> in Chrome or Edge, press F12 and open **Console**.
+2. Paste all of `browser_get.js` and press Enter. To add laws, put their numbers in the first list. Leave the tab open. It reads one page at a time with pauses, about an hour for 30 laws, and it carries on where it stopped if you paste it again.
+3. It saves `uae_laws.json.gz`. Then run `py -m pip install beautifulsoup4`, `py from_browser.py uae_laws.json.gz` and `py tests/test_corpus.py`.
 
-On a Mac or Linux, write `python3` instead of `py`.
-
-You should see `1541 ar  ok  74/74 articles`. Then get the rest:
-
-```
-py get_laws.py
-```
-
-- It waits 6 seconds between pages on purpose, so 30 laws take at least 9 minutes. You can stop it and start it again; it skips what is done.
-- It uses Edge or Chrome if they are installed. If it says no browser could be started: `py -m playwright install chromium`.
-- `check` next to a law means an article came back empty. `failed` means the page did not load. Run it again for those.
-- **If it says the site answered 403 or 429, stop.** Do not try to get around it. Open the site in a normal browser, wait, and try later.
-
-**Give back one file: `corpus/laws.db`.** It has every article and a copy of each page, so nothing has to be downloaded twice.
-
-```
-git add corpus/laws.db
-git commit -m "Law texts"
-git push
-```
-
-This repository is public. Make it private first if you do not want the texts to be public here.
+It stops by itself if the site refuses a page. Do not try to get around that. `get_laws.py` is an older way to do the same with Playwright. It does not fetch the earlier texts and has not been run on the real site.
 
 ## Step 2: make the vectors
 
@@ -49,7 +27,7 @@ py embed.py
 
 The first run downloads the model BAAI/bge-m3 (about 2 GB) from huggingface.co. No graphics card is needed, but it is slower without one.
 **Give back `vectors/bge-m3.npz`** the same way (`git add vectors/bge-m3.npz`).
-The Labour Law's vectors are already here. Run it again after step 1: only new articles are done.
+The vectors of all 30 laws are already here. Run it again after step 1: only new articles are done. `--fast` is about twice as fast.
 
 ## Step 3: build the ontology
 
@@ -64,8 +42,9 @@ The database can be thrown away and built again at any time. The truth is in the
 
 | File | What it is | Made by |
 |---|---|---|
-| `corpus/laws.db`, `laws/*.json` | The law texts | `get_laws.py` |
+| `corpus/laws.db` | The law texts and their history | `browser_get.js`, `from_browser.py` |
 | `topics.yaml` | The approved list of topics, from broad to narrow | A person approves it |
+| `chapters.yaml` | The topics of the five big codes, by their own chapters | Written from the chapter headings |
 | `facts/<law>.yaml` | What each article is about, its penalties, its links | Drafted by AI, corrected by a person |
 | `ontology.sql` | The tables, links and search functions | Written once |
 | `vectors/*.npz` | The vectors | `embed.py` |
@@ -91,13 +70,15 @@ Before an answer is shown, plain code checks that each cited article exists, is 
 
 ## How an article becomes part of the ontology
 
-1. **Code, no AI:** the law, its dates, the article and its number, chapter, definitions, "Article (39) of this law", "Federal Law no. (8) of 1980".
-2. **AI reads one article at a time** and fills a fixed form: which approved topics it is about, which it only touches (with the clause), penalties, and links to other laws.
-3. **Code checks the form** against the article text.
+1. **Code, no AI:** the law, its dates, the article, chapter and definitions; the earlier texts and the decree that replaced each one; "Article (39) of this law"; which law repeals which; which regulation carries out which law.
+2. **The big codes:** the law's own chapter heading gives the main topic ("Bribery", Articles 275 to 287).
+3. **The other laws:** an AI reads each article and fills a fixed form (`tag.py`). Code sends it back if a quote is not in the article, an amount is not in its quote, or a topic is not on the list.
 4. **A person checks** `review/<law>.md` and corrects `facts/<law>.yaml`. Until then every fact is marked as not reviewed.
 5. **The vector is added** to the same article row.
 
-One article is one chunk. In the Labour Law only Article 1 is over 500 words, and it is the list of definitions, which is stored term by term as well.
+One article is one chunk. The middle article has 47 words, and only 17 of 4,164 have more than 500, mostly lists of definitions.
+
+**Dates.** The site gives the day an amending decree was *issued*, not the day it started. So an answer about the weeks after a change can be wrong, and the agent says which day it used.
 
 ## How we know it is right
 
@@ -105,35 +86,37 @@ No test proves a legal assistant is always right. These checks show where it is 
 
 | Question | Check | Now |
 |---|---|---|
-| Is the text complete? | `get_laws.py` compares the articles with the site's own index | Labour Law 74 of 74 |
+| Is the text complete? | `tests/test_corpus.py`: every law counts 1, 2, 3 to its last article | 30 of 30 laws |
 | Is each fact in the law? | `build.py` refuses a quote or amount that is not in the article | All pass |
-| Are tags missing? | `evals/check_data.py` looks for a topic's words in articles without that topic | 6 real gaps found and fixed, 1 left to look at |
-| Does the database answer correctly? | 17 exam answers are read straight from the database | 17 of 17 |
-| Does search find the article? | `evals/score_search.py`, 28 questions | Table below |
-| Does the AI answer correctly? | `evals/score_answers.py`, 49 questions | Not run yet with a strong model |
-| Is the exam itself right? | A lawyer reads `evals/questions.yaml` | Not done yet |
+| Are tags missing? | `evals/check_data.py`, and a second AI that tagged the Labour Law without seeing our tags | Same main topic in 73 of 74 articles; 12 missing tags found and added |
+| Does the database answer correctly? | 22 exam answers are read straight from the database | 22 of 22 |
+| Does search find the article? | `evals/score_search.py`, 36 questions | Table below |
+| Does the AI answer correctly? | `evals/score_answers.py`, 62 questions | **Not run yet with a strong model** |
+| Is the exam itself right? | A lawyer reads `evals/questions.yaml` | **Not done yet** |
 
-The exam has counts, complete lists, single facts, everyday wording, questions that need two articles, penalties, links and 8 traps, where the right answer is "no" or "the law does not say".
+The exam has counts, complete lists, single facts, everyday wording, questions that need two articles, penalties, links, the law on an earlier day, and traps, where the right answer is "no" or "the law does not say".
 An answer is a **serious mistake** if it invents an article or a quote, answers something the law does not say, or says something is missing when it is there.
 
 **To test ChatGPT or any other AI:** give it only `evals/exam.md` and `laws/1541_ar.json`, not this repository, because the answers are in it. Save its reply as `answers.jsonl`, then:
 
 ```
-py evals/score_answers.py answers.jsonl --db "..."
+py evals/score_answers.py answers.jsonl --db "..." --labour
 ```
 
 **To check the tags with a second reader:** give another AI `topics.yaml` and the law text, ask for the format of `facts/1541.yaml`, then run `py evals/check_data.py --db "..." --second its_file.yaml`. A person decides where the two differ.
 
-Search score on the Labour Law. The questions, the tags and the topic picks have the same author, so treat this as a first look:
+Search score with all 30 laws loaded. Found = the right article is in the first five, or under the chosen topic:
 
-| | Questions in the law's words (15) | Questions in everyday words (13) |
+| Way of looking | The law's words (20) | Everyday words (16) |
 |---|---|---|
-| Word search, right article in the first 5 | 15 | 3 |
-| Topic list, if the right topic is picked | 15 | 13 |
-| Vectors (bge-m3), right article in the first 5 | 15 | 13 |
-| Words and vectors with blended ranks | 15 | 7 |
+| Words only | 17 | 1 |
+| Vectors, all laws together (plain RAG) | 19 | 10 |
+| Vectors inside the right law | 18 | 15 |
+| The topic's list of articles | 16 | 14 |
+| Inside the right law, or the topic | 19 | 15 |
 
-Blending made search worse, because wrong word matches pushed out the right article. So the agent gets the five best by meaning first, and then up to three that only the words found. With one law of 74 articles this is an easy test; it has to be repeated with all 30.
+In the last three rows the law and the topic were chosen by an independent AI that saw only the names of the laws and topics, not our answers (`evals/second_reader/picks_nemotron.txt`). With only the Labour Law loaded, plain vectors had found 13 of 13 everyday questions. With 30 laws, similar articles of other laws hide the right one, and the ontology brings it back.
+The questions were written by the author of the tags, so a lawyer's own questions would be a harder and fairer test.
 
 The code has its own tests:
 
@@ -142,13 +125,22 @@ py tests/test_download.py                 the downloader, on a small copy of the
 py tests/test_ontology.py --db "..."      the rules: versions, repeals, suspensions, counts, read-only agent
 py tests/test_exam.py --db "..."          the exam marker, with planted mistakes
 py tests/test_agent.py --db "..."         the agent, with a fake model that invents quotes and tries to delete data
+py tests/test_corpus.py                   the law texts: complete, in order, with dates
+py tests/test_tag.py                      the AI tagging, with a fake model that sends a wrong form
 ```
+
+## Run it on GitHub
+
+Add your key once: Settings > Secrets and variables > Actions > New repository secret, name `LLM_API_KEY`. Then, under **Actions**:
+
+- **Exam** builds everything, runs all tests, takes the exam and saves the result in `evals/results/`.
+- **Tag** lets the AI draft the topics of the laws that have none. Start with one law and 50 articles, and read the result.
 
 ## Not done yet
 
-- A person has not reviewed any fact.
-- `get_laws.py` has only been tested on a small copy of the site's layout, not on the real site from start to finish.
-- Articles 8, 54 and 60 of the Labour Law were amended. Only today's text is stored, so do not use it for questions about an earlier date.
-- 32 of the 74 articles leave details to the executive regulation (Cabinet Resolution 1/2022), which comes with step 1.
-- The agent has not taken the whole exam with a strong model. That needs an LLM key.
+- No person has reviewed any fact or any exam answer.
+- The agent has not taken the exam with a strong model. That needs a key.
+- 24 laws, 1,042 articles, have no topics yet. `tag.py` is written and tested with a fake model only.
+- The big codes have main topics but no clause-by-clause reading, so a topic count there can miss an article in another chapter.
+- Two amended articles have no date on the site: Crimes Law 134 and Narcotics Law 93.
 - `later/pdf_text.py` reads PDFs. It is not part of the first version and has not been run on a real PDF.

@@ -1,0 +1,27 @@
+# An AI drafts the topics, penalties and links of the laws that have none yet. Start it by hand: Actions > Tag > Run workflow.
+# Uses the same secret as the exam: LLM_API_KEY. The result is saved in facts/ for a person to review.
+name: Tag
+on:
+  workflow_dispatch:
+    inputs:
+      laws: {description: "Law numbers on the site, or all", default: "1547", required: true}
+      limit: {description: "At most this many articles", default: "50", required: true}
+      model: {description: "Model name", default: "claude-sonnet-5-6", required: true}
+      base_url: {description: "Service address", default: "https://api.anthropic.com/v1/", required: true}
+permissions: {contents: write}
+concurrency: tag
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q openai pyyaml
+      - env: {LLM_API_KEY: "${{ secrets.LLM_API_KEY }}", LLM_BASE_URL: "${{ inputs.base_url }}", LLM_MODEL: "${{ inputs.model }}", LAWS: "${{ inputs.laws }}", LIMIT: "${{ inputs.limit }}"}
+        run: python -u tag.py $LAWS --limit "$LIMIT"
+      - if: always()
+        run: |
+          git config user.name "HS"; git config user.email "hudasaleh97188@users.noreply.github.com"
+          git add facts; git commit -qm "Draft topics by AI, not reviewed" && git pull -q --rebase && git push -q || echo "nothing new to save"
