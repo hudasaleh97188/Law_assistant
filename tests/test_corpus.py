@@ -1,4 +1,4 @@
-"""Is the downloaded corpus complete and in order?   python tests/test_corpus.py      (needs corpus/laws.db, no database)"""
+"""Is the downloaded corpus complete and in order?   python tests/test_corpus.py      (needs texts/laws.db, no database)"""
 import collections, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); import build

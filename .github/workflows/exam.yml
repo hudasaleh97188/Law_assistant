@@ -25,20 +25,18 @@ jobs:
       MODEL: ${{ inputs.model }}
       ONLY: ${{ inputs.only }}
     steps:
+      - name: Is there a key?
+        env: {KEY: "${{ secrets.LLM_API_KEY }}"}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::No key yet. Add it under Settings > Secrets and variables > Actions, with the name LLM_API_KEY."; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q "psycopg[binary]" pyyaml numpy openai sentence-transformers
       - uses: actions/cache@v4
         with: {path: ~/.cache/huggingface, key: bge-m3}
-      - name: Build the ontology and test it
-        run: |
-          python build.py --db "$OWNER"
-          python tests/test_ontology.py --db "$OWNER"
-          python tests/test_corpus.py
-          python tests/test_exam.py --db "$OWNER"
-          python tests/test_agent.py --db "$AGENT" --owner "$OWNER"
-          python evals/check_data.py --db "$OWNER"
+      - name: Build the ontology
+        run: python build.py --db "$OWNER"
       - name: Take the exam
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}

@@ -2,10 +2,10 @@
 
   python build.py --db "host=localhost dbname=law"
 
-Reads   laws/*.json and corpus/laws.db   the law texts
-        topics.yaml, facts/<law>.yaml    what each article is about, its penalties and its links
-        vectors/*.npz                    the vectors, if embed.py has been run
-Writes  the PostgreSQL database, and review/<law>.md for a person to check.
+Reads   texts/       the law texts
+        knowledge/   what each article is about, its penalties and its links
+        vectors/     the vectors, if embed.py has been run
+Writes  the PostgreSQL database, and knowledge/review/<law>.md for a person to check.
 
 It stops if a quote is not in the article word for word, if a topic is not on the approved list,
 or if an amount is not in the sentence it is said to come from.
@@ -45,12 +45,12 @@ def read_laws():
     """{law_id: {title, facts, rows, olds, changes}}; a row is (item_id, kind, number, heading, body, amended, scope). laws.db wins over a JSON file.
     olds = {item_id: [(heading, body), ...]}, newest first.  changes = [(decree, day it was issued, its title, article number)]."""
     laws = {}
-    for path in sorted((HERE / "laws").glob("*.json")):
+    for path in sorted((HERE / "texts").glob("*.json")):
         d = json.loads(path.read_text(encoding="utf-8"))
         laws[d["law_id"]] = {"title": d["title"], "facts": " | ".join(d["facts"]), "olds": {}, "changes": [], "rows": [
             (i["item"], "article" if article_no(i["label"]) else "part", article_no(i["label"]), i["label"], i["body"], i["prev"], "law") for i in d["items"]]}
-    if (HERE / "corpus/laws.db").exists():
-        db = sqlite3.connect(HERE / "corpus/laws.db"); history = db.execute("SELECT 1 FROM sqlite_master WHERE name='old_text'").fetchone()
+    if (HERE / "texts/laws.db").exists():
+        db = sqlite3.connect(HERE / "texts/laws.db"); history = db.execute("SELECT 1 FROM sqlite_master WHERE name='old_text'").fetchone()
         for lid, title, facts in db.execute("SELECT law_id,title,facts FROM fetch WHERE lang='ar' AND status='ok'").fetchall():
             laws[lid] = {"title": title, "facts": facts, "olds": {}, "changes": [], "rows": db.execute(
                 "SELECT item_id,kind,article_no,heading,body,has_previous_text,scope FROM provision WHERE law_id=? AND lang='ar' ORDER BY position", (lid,)).fetchall()}
@@ -123,7 +123,7 @@ def main():
     p.add_argument("--db", required=True); p.add_argument("--agent-password", default="read-only", help="for the agent's read-only login, law_agent")
     p.add_argument("--vectors", help="which file in vectors/ to load, e.g. bge-m3")
     a = p.parse_args()
-    names = {int(r["law_id"]): r for r in csv.DictReader(open(HERE / "laws_30.csv", encoding="utf-8"))}
+    names = {int(r["law_id"]): r for r in csv.DictReader(open(HERE / "texts/laws_30.csv", encoding="utf-8"))}
     laws = read_laws(); arts = list(articles(laws))
     if not arts: fail("no law texts found")
 
@@ -194,12 +194,12 @@ def main():
             if to != lid: cur.execute("INSERT INTO law_link(from_law,relation,to_law,quote) VALUES(%s,'refers_to',%s,%s) ON CONFLICT DO NOTHING", (lid, to, one_line(m[0])))
 
     # 3. The approved topics.
-    topics = list(topic_rows(yaml.safe_load((HERE / "topics.yaml").read_text(encoding="utf-8")))); known = {t[0] for t in topics}
+    topics = list(topic_rows(yaml.safe_load((HERE / "knowledge/topics.yaml").read_text(encoding="utf-8")))); known = {t[0] for t in topics}
     for t in topics: cur.execute("INSERT INTO topic VALUES(%s,%s,%s,%s,%s,%s)", t)
 
     # 4. What each article is about, penalties and links: drafted by AI, checked here against the article text.
     used, by_item = set(), {x["item"]: x for x in arts}
-    for path in sorted((HERE / "facts").glob("*.yaml")):
+    for path in sorted((HERE / "knowledge/facts").glob("*.yaml")):
         f = yaml.safe_load(path.read_text(encoding="utf-8")); lid = f["law"]; ok = bool(f.get("reviewed"))
         if lid not in laws: print(f"{path.name}: the text of law {lid} is not here yet, skipped"); continue
         def art(no):
@@ -232,7 +232,7 @@ def main():
             if e["relation"] in ("repeals", "supersedes"): cur.execute("UPDATE law SET repealed_on=%s WHERE law_id=%s", (e["effective"], tid))
 
     # The big codes: their own chapter headings give the main topic. The heading is kept as the reason.
-    for lid, plan in yaml.safe_load((HERE / "chapters.yaml").read_text(encoding="utf-8")).items():
+    for lid, plan in yaml.safe_load((HERE / "knowledge/chapters.yaml").read_text(encoding="utf-8")).items():
         if lid not in laws: continue
         own = {}
         for t, ranges in plan.items():
@@ -284,10 +284,10 @@ def main():
     for what, problem in cur.execute("SELECT * FROM link_problems").fetchall(): print("to fix before answering about past dates:", what, "-", problem)
 
 def write_reviews(cur):
-    """One table per law that a person can read on GitHub and correct in facts/<law>.yaml."""
-    (HERE / "review").mkdir(exist_ok=True); cell = lambda t: one_line(t).replace("|", "/")
+    """One table per law that a person can read on GitHub and correct in knowledge/facts/<law>.yaml."""
+    (HERE / "knowledge/review").mkdir(exist_ok=True); cell = lambda t: one_line(t).replace("|", "/")
     for lid, title in cur.execute("SELECT DISTINCT law_id, coalesce(title_en, title_ar) FROM law JOIN article USING(law_id) WHERE topics_checked").fetchall():
-        out = [f"# {title} ({lid}): check these tags", "", f"Generated by `build.py`. To correct a line, edit `facts/{lid}.yaml`, not this file.", "",
+        out = [f"# {title} ({lid}): check these tags", "", f"Generated by `build.py`. To correct a line, edit `knowledge/facts/{lid}.yaml`, not this file.", "",
                "| Article | Heading | About | Also touches, with the clause |", "|---|---|---|---|"]
         for no, heading, about, touches in cur.execute("""
               SELECT a.number, a.heading, string_agg(t.name_en, ', ' ORDER BY t.name_en) FILTER (WHERE is_main),
@@ -300,7 +300,7 @@ def write_reviews(cur):
               SELECT a.number, clause, kind, min_aed, max_aed, min_months, punishes, quote FROM penalty JOIN article a USING(item_id) WHERE law_id=%s ORDER BY position, penalty_id""", (lid,)).fetchall():
             money = lambda n: f"{int(n):,} AED" if n is not None else ""
             out.append(f"| {no}{f' ({clause})' if clause else ''} | {kind} | {money(lo) or (f'{int(months)} months' if months else '')} | {money(hi)} | {cell(what or '')} | {cell(quote)} |")
-        (HERE / "review" / f"{lid}.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+        (HERE / "knowledge/review" / f"{lid}.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main()

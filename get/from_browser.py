@@ -1,4 +1,4 @@
-"""Turn the file saved by browser_get.js into corpus/laws.db.   python from_browser.py uae_laws.json.gz
+"""Turn the file saved by browser_get.js into texts/laws.db.   python get/from_browser.py uae_laws.json.gz
 
 browser_get.js reads the laws in a normal browser, for computers where get_laws.py cannot run. It also keeps the earlier texts of
 amended articles and the list of amending decrees, which get_laws.py does not.
@@ -6,6 +6,7 @@ amended articles and the list of amending decrees, which get_laws.py does not.
 import gzip, hashlib, json, re, sqlite3, sys
 from pathlib import Path
 from bs4 import BeautifulSoup
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build, get_laws
 from build import DIGITS, MONTHS, one_line
 
@@ -22,7 +23,7 @@ def text_of(el):
 
 def main():
     raw = Path(sys.argv[1]).read_bytes(); laws = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
-    out = build.HERE / "corpus"; out.mkdir(exist_ok=True)
+    out = build.HERE / "texts"; out.mkdir(exist_ok=True)
     db = sqlite3.connect(out / "laws.db"); db.executescript(get_laws.SCHEMA); db.executescript(EXTRA)
     for x in laws:
         lid = x["law_id"]
@@ -61,7 +62,7 @@ def main():
         if missing: notes.append(f"no text for {len(missing)}: " + "; ".join(missing[:5]))
         db.execute("INSERT OR REPLACE INTO fetch VALUES(?,?,?,?,?,?,?,?,?,?)", (lid, "ar", x["title"], " | ".join(x["facts"]), x["at"], arts, stored, None, status, "; ".join(notes)))
         print(lid, status, f"{stored}/{arts}", "|", len(seen), "amending decrees,", len(x["previous"]), "articles with earlier texts", "|", "; ".join(notes))
-    db.commit(); db.execute("VACUUM"); db.close(); print("saved corpus/laws.db", f"{(out / 'laws.db').stat().st_size / 1e6:.1f} MB")
+    db.commit(); db.execute("VACUUM"); db.close(); print("saved texts/laws.db", f"{(out / 'laws.db').stat().st_size / 1e6:.1f} MB")
 
 if __name__ == "__main__":
     main()

@@ -1,5 +1,5 @@
-# The downloaded texts: only the database is kept in git
-corpus/*
-!corpus/laws.db
+# Downloaded pages and PDFs stay out of git: only the database, the list of laws and one JSON are kept
+texts/*/
+uae_laws.json.gz
 vectors/letters.npz
 __pycache__/

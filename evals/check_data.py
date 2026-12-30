@@ -2,7 +2,7 @@
 
 1. The exam:  every expected answer is proved by a sentence of the law, and the database gives the expected result.
 2. The tags:  articles that use a topic's own words but do not carry the topic. Each one is a possible missing tag.
-3. --second:  a second reader (a person or another AI) tags the same law without seeing ours, in the format of facts/<law>.yaml.
+3. --second:  a second reader (a person or another AI) tags the same law without seeing ours, in the format of knowledge/facts/<law>.yaml.
               Where the two agree we can relax. Where they differ, a person decides.
 """
 import argparse, re, sys

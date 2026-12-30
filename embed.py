@@ -6,7 +6,7 @@
 
 It needs no database. It reads the law texts in this folder and writes vectors/<model>.npz.
 Only new or changed articles are done again, and it can be stopped and started again. The model is downloaded once, from huggingface.co.
-The test questions in evals/questions.yaml get a vector too, so search can be scored on a computer without the model.
+The test questions (evals/asked.py) get a vector too, so search can be scored on a computer without the model.
 """
 import argparse, sys, zlib
 from pathlib import Path
@@ -41,8 +41,8 @@ def main():
         with np.load(file) as z: old = dict(zip(z["keys"].tolist(), z["vectors"]))
 
     arts = {fingerprint(t): t for t in map(text_to_embed, articles(read_laws()))}
-    import yaml
-    asked = {"q:" + fingerprint(q["ask"]): q["ask"] for q in yaml.safe_load((HERE / "evals/questions.yaml").read_text(encoding="utf-8"))["questions"]}
+    sys.path.insert(0, str(HERE / "evals")); from asked import everything
+    asked = {"q:" + fingerprint(q): q for q in everything()}
     new = {k: old[k] for k in [*arts, *asked] if k in old}
     for what, texts, encode in (("articles", arts, model.encode_document), ("questions", asked, model.encode_query)):
         todo = [k for k in texts if k not in new]

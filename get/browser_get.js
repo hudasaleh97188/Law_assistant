@@ -1,6 +1,6 @@
 // Reads the laws from uaelegislation.gov.ae in a normal browser, one page at a time with pauses, and saves one file: uae_laws.json.gz
 // Use:  open https://uaelegislation.gov.ae/ar/legislations/1541, press F12, open Console, paste all of this, press Enter, and leave the tab open.
-//       Then:  python from_browser.py uae_laws.json.gz
+//       Then:  python get/from_browser.py uae_laws.json.gz
 // For each law it keeps every article, the earlier texts of amended articles, the amending decrees and the related laws.
 // It stops by itself if the site refuses a page. Finished laws are kept in the browser, so pasting it again carries on where it stopped.
 (async () => {

@@ -1,11 +1,11 @@
 """Collect UAE federal laws from uaelegislation.gov.ae into files + a SQLite database.
 
   pip install playwright
-  python get_laws.py --limit 1      # try one law first
-  python get_laws.py                # all laws in laws_30.csv
+  python get/get_laws.py --limit 1      # try one law first
+  python get/get_laws.py                # all laws in texts/laws_30.csv
 
-Everything goes into corpus/laws.db: one row per article, plus a copy of each page, so that nothing has to be
-downloaded twice. corpus/<law>/ar.txt is the same text for reading.
+Everything goes into texts/laws.db: one row per article, plus a copy of each page, so that nothing has to be
+downloaded twice. texts/<law>/ar.txt is the same text for reading.
 PDFs are left out unless you add --pdf. Laws already marked ok are skipped on a re-run.
 It opens one page at a time, waits 6 s between pages, and stops if the site blocks it.
 """
@@ -14,6 +14,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")      # Arabic on a Windows console
+
+TEXTS = Path(__file__).resolve().parent.parent / "texts"
 
 class Blocked(Exception):
     """The site refused us. Stop, do not keep trying."""
@@ -218,7 +220,7 @@ def open_browser(pw, path, show):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--list", default="laws_30.csv"); p.add_argument("--out", default="corpus")
+    p.add_argument("--list", default=TEXTS / "laws_30.csv"); p.add_argument("--out", default=TEXTS)
     p.add_argument("--langs", default="ar");      p.add_argument("--limit", type=int)
     p.add_argument("--pause", type=float, default=6); p.add_argument("--redo", action="store_true")
     p.add_argument("--pdf", action="store_true", help="also keep the PDFs")

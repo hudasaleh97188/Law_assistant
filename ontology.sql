@@ -1,5 +1,5 @@
 -- The UAE law ontology. One PostgreSQL database holds the things, the links between them and the search.
--- Do not fill this by hand: build.py creates it from the law texts, topics.yaml and facts/*.yaml.
+-- Do not fill this by hand: build.py creates it from the law texts, knowledge/topics.yaml and knowledge/facts/*.yaml.
 CREATE EXTENSION IF NOT EXISTS vector;
 
 -- ── Things ─────────────────────────────────────────────────────────────────

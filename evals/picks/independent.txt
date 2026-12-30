@@ -1,0 +1,153 @@
+# Which law and topics would an AI choose for the questions in evals/independent.txt? NVIDIA Nemotron 3 Ultra, 30 December 2026.
+# A separate conversation from the one that wrote the questions. It saw the names of the laws and topics and the questions, no articles.
+# question (counted from 0) | law | topics
+0 | 1602 | cp_jurisdiction
+1 | 1542 | company_formation, company_basics
+2 | 4011 | contract_validity, contract_end
+3 | 4011 | natural_person, contract_validity
+4 | 4011 | natural_person
+5 | 1542 | private_jsc, shares_bonds
+6 | 1541 | work_secrets, rights_duties
+7 | 1532 | company_registrar
+8 | 4011 | contract_validity, ownership_transfer
+9 | 2131 | crimes, state_security
+10 | 4011 | things_property, ownership
+11 | 1542 | company_formation
+12 | 4011 | cl_application
+13 | 1609 | search_seizure, criminal_measures
+14 | 1542 | pjsc_management, cp_filing
+15 | 1602 | third_party_attachment, attachment
+16 | 4011 | contract_validity, sale_formation
+17 | 4011 | joint_debts, performance
+18 | 2131 | complicity, crimes
+19 | 1602 | remote_litigation, cp_hearing
+20 | 4011 | possession, estates
+21 | 4011 | conciliation, ownership_transfer
+22 | 1542 | liquidation, company_dissolution
+23 | 1602 | enforcement, writ_of_execution, enforcement_steps
+24 | 4011 | co_ownership, ownership
+25 | 1609 | electronic_monitoring, prison_sentences
+26 | 4011 | lease
+27 | 1602 | cp_jurisdiction
+28 | 4011 | loan_for_use
+29 | 3284 | authority_powers
+30 | 4011 | possession, ownership
+31 | 1609 | electronic_monitoring, prison_sentences
+32 | 1602 | sale_proceeds, enforcement
+33 | 1609 | judicial_police, prosecution_investigation
+34 | 1542 | pjsc_formation
+35 | 1176 | general
+36 | 1454 | general
+37 | 1529 | assault_officials, state_security, complicity
+38 | 1609 | civil_claim_in_criminal
+39 | 1609 | prison_sentences, sentence_enforcement
+40 | 1602 | cp_jurisdiction, cp_service
+41 | 1609 | crp_trial, judicial_police
+42 | 1529 | arson, property_damage
+43 | 3942 | authority_powers
+44 | 4011 | contract_validity, contract_end
+45 | 1529 | assault_officials, influencing_courts
+46 | 1602 | cp_stay_lapse, criminal_case
+47 | 4011 | contract_validity, contract_effects
+48 | 1529 | several_crimes, main_punishments
+49 | 3942 | authority_powers, scope
+50 | 1542 | llc, shares_bonds, attachment
+51 | 1161 | penalties, inspection
+52 | 1529 | cr_scope, state_security
+53 | 1542 | pjsc_assembly
+54 | 4011 | sale_effects, deposit
+55 | 1618 | penalties, escape
+56 | 1542 | pjsc_formation, pjsc_capital
+57 | 3284 | authority_powers
+58 | 1609 | search_seizure, prosecution_investigation
+59 | 1542 | company_conversion, company_registrar
+60 | 1541 | collective_disputes, strike_public
+61 | 1529 | property_damage, penalties
+62 | 1542 | private_jsc, pjsc_capital
+63 | 1609 | crp_opposition, crp_appeal
+64 | 4011 | debt_end, obligations
+65 | 1540 | penalties, inspection
+66 | 4011 | acts_of_others, partnership_company
+67 | 1609 | remote_litigation, crp_trial
+68 | 4011 | annuity, gift, contract_validity
+69 | 1609 | prosecution_investigation, claim_time_limit
+70 | 1618 | general
+71 | 4011 | deposit, joint_debts
+72 | 1529 | escape, arrest
+73 | 1602 | enforcement_steps, attachment
+74 | 1609 | search_seizure, arrest, flagrante
+75 | 1542 | company_penalties
+76 | 1609 | penal_settlement
+77 | 1559 | work_injury
+78 | 4011 | loan_for_use
+79 | 1602 | cp_joinder
+80 | 4011 | debt_transfer, priority_rights
+81 | 1071 | penalties
+82 | 4011 | farm_lease
+83 | 1602 | family_enforcement
+84 | 1609 | penal_settlement
+85 | 4011 | sale_effects
+86 | 3284 | authority_powers
+87 | 3284 | authority_powers
+88 | 3942 | authority_powers
+89 | 1602 | cp_service
+90 | 1609 | crp_trial
+91 | 4011 | sale_effects
+92 | 1602 | judge_recusal
+93 | 1609 | sentence_enforcement
+94 | 4011 | priority_rights
+95 | 4011 | sale_formation
+96 | 1602 | cp_service
+97 | 1526 | failure_to_report
+98 | 1602 | enforcement_steps
+99 | 4011 | loan
+100 | 4011 | sale_effects
+101 | 1540 | penalties
+102 | 3284 | decision_appeals
+103 | 1540 | transition
+104 | 1542 | auditors
+105 | 4011 | debt_transfer
+106 | 4011 | priority_rights
+107 | 3284 | inspection
+108 | 1542 | private_jsc
+109 | 4011 | co_ownership
+110 | 1542 | pjsc_assembly
+111 | 4011 | contract_validity
+112 | 4011 | joint_debts
+113 | 1559 | work_injury
+114 | 1542 | company_formation
+115 | 4011 | sale_effects
+116 | 4011 | mortgage
+117 | 1529 | arson
+118 | 1541 | contract_form
+119 | 2127 | pardon
+120 | 3284 | inspection
+121 | 1532 | company_registrar
+122 | 1602 | family_enforcement
+123 | 1541 | unlawful_dismissal
+124 | 3284 | authority_powers
+125 | 3942 | authority_powers
+126 | 4011 | pledge
+127 | 1529 | state_security
+128 | 4011 | estates
+129 | 4011 | loan
+130 | 4011 | pledge
+131 | 4011 | contract_effects
+132 | 1529 | aggravation
+133 | 4011 | mortgage
+134 | 1609 | flagrante
+135 | 4011 | works_contract
+136 | 1540 | penalties
+137 | 1542 | limited_partnership
+138 | 1529 | state_security
+139 | 1542 | llc_formation
+140 | 1529 | begging
+141 | 3284 | authority_powers
+142 | 1540 | penalties
+143 | 4011 | prizes, contract_validity
+144 | 1454 | authority_powers
+145 | 1602 | offer_deposit
+146 | 3942 | authority_powers
+147 | 1542 | liquidation
+148 | 1542 | pjsc_assembly
+149 | 3284 | authority_powers

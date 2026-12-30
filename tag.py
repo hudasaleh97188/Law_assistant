@@ -1,10 +1,10 @@
-"""Draft facts/<law>.yaml: an AI reads each article and fills a fixed form. Code checks the form, and a person reviews the result.
+"""Draft knowledge/facts/<law>.yaml: an AI reads each article and fills a fixed form. Code checks the form, and a person reviews the result.
 
   python tag.py 1547 1559            these laws
   python tag.py all --limit 200      every law that has no topics yet, at most 200 articles in this run
 
 Uses the same three variables as agent.py: LLM_BASE_URL, LLM_API_KEY, LLM_MODEL. It saves after every batch, so it can be stopped and run again.
-The AI may only use topics from topics.yaml. Where none fits, it says so in facts/<law>.missing.txt instead of inventing one.
+The AI may only use topics from topics.yaml. Where none fits, it says so in knowledge/facts/<law>.missing.txt instead of inventing one.
 """
 import argparse, json, os, sys
 from pathlib import Path
@@ -53,14 +53,14 @@ def main():
     p.add_argument("laws", nargs="+"); p.add_argument("--limit", type=int, default=10**9); p.add_argument("--size", type=int, default=9000, help="characters per request"); a = p.parse_args()
     from openai import OpenAI
     llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ.get("LLM_API_KEY", "none"), timeout=600, max_retries=4)
-    topics = list(topic_rows(yaml.safe_load((HERE / "topics.yaml").read_text(encoding="utf-8")))); known = {t[0] for t in topics}
+    topics = list(topic_rows(yaml.safe_load((HERE / "knowledge/topics.yaml").read_text(encoding="utf-8")))); known = {t[0] for t in topics}
     rules = RULES.format(topics="\n".join(f"{k}: {en} / {ar}. {m}" + (f" (under {parent})" if parent else "") for k, parent, ar, en, _, m in topics))
     laws = read_laws(); all_ = [x for x in articles(laws) if x["now"] and x["scope"] == "law" and x["body"]]
-    chapters = yaml.safe_load((HERE / "chapters.yaml").read_text(encoding="utf-8")) if (HERE / "chapters.yaml").exists() else {}      # the big codes have their topics already
-    ids = sorted({x["law"] for x in all_ if x["law"] not in chapters and not (f := HERE / f"facts/{x['law']}.yaml").exists() or "tag.py" in f.read_text(encoding="utf-8")[:200]}) if a.laws == ["all"] else [int(x) for x in a.laws]
+    chapters = yaml.safe_load((HERE / "knowledge/chapters.yaml").read_text(encoding="utf-8")) if (HERE / "knowledge/chapters.yaml").exists() else {}      # the big codes have their topics already
+    ids = sorted({x["law"] for x in all_ if x["law"] not in chapters and not (f := HERE / f"knowledge/facts/{x['law']}.yaml").exists() or "tag.py" in f.read_text(encoding="utf-8")[:200]}) if a.laws == ["all"] else [int(x) for x in a.laws]
     left, tokens = a.limit, 0
     for lid in ids:
-        file = HERE / f"facts/{lid}.yaml"
+        file = HERE / f"knowledge/facts/{lid}.yaml"
         data = yaml.safe_load(file.read_text(encoding="utf-8")) if file.exists() else {"law": lid, "reviewed": False, "articles": {}, "penalties": [], "links": []}
         if data.get("reviewed"): print(lid, "is already reviewed, not touched"); continue
         todo = [x for x in all_ if x["law"] == lid and x["no"] not in {str(k) for k in data["articles"]}][:left]; batch, size, batches = [], 0, []
@@ -87,7 +87,7 @@ def main():
             for i, e in sorted(good.items()):
                 no = b[i]["no"]; key = int(no) if no and no.isdigit() else no
                 if e.get("no_topic") and not e["about"]:
-                    with open(HERE / f"facts/{lid}.missing.txt", "a", encoding="utf-8") as f: f.write(f"{no}\t{e['no_topic']}\t{b[i]['heading']}\n")
+                    with open(HERE / f"knowledge/facts/{lid}.missing.txt", "a", encoding="utf-8") as f: f.write(f"{no}\t{e['no_topic']}\t{b[i]['heading']}\n")
                     continue
                 data["articles"][key] = {"about": e["about"]} | ({"touches": {x["topic"]: one_line(x["quote"]) for x in e["touches"]}} if e["touches"] else {})
                 data["penalties"] += [{"article": key} | {k: (int(v) if isinstance(v, float) else v) for k, v in x.items()} for x in e["penalties"]]

@@ -1,4 +1,4 @@
-"""Runs get_laws.py against a small copy of the site's page layout on this computer. The real site is not touched.
+"""Runs get/get_laws.py against a small copy of the site's page layout on this computer. The real site is not touched.
    python tests/test_download.py"""
 import gzip, sqlite3, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -9,7 +9,7 @@ def check(name, got, want):
 site = subprocess.Popen([sys.executable, str(T / "mock_site.py")]); time.sleep(1)
 try:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as out:
-        run = lambda: subprocess.run([sys.executable, str(T.parent / "get_laws.py"), "--list", str(T / "mock_laws.csv"), "--out", out, "--base", "http://127.0.0.1:8099", "--pause", "0.1"],
+        run = lambda: subprocess.run([sys.executable, str(T.parent / "get/get_laws.py"), "--list", str(T / "mock_laws.csv"), "--out", out, "--base", "http://127.0.0.1:8099", "--pause", "0.1"],
                                      capture_output=True, text=True, encoding="utf-8")
         r = run(); print(r.stdout); check("a refusal by the site stops the run", (r.returncode, "answered 403" in r.stdout), (2, True))
         db = sqlite3.connect(Path(out) / "laws.db"); q = lambda s: db.execute(s).fetchall()
@@ -21,7 +21,7 @@ try:
         check("each page is kept", [n for n, in q("SELECT name FROM page WHERE law_id=1541 ORDER BY 1")], ["law", "modifications", "related"])
         check("the kept page can be read again", "نص المادة 1" in gzip.decompress(q("SELECT html_gz FROM page WHERE law_id=1541 AND name='law'")[0][0]).decode(), True)
         sys.path.insert(0, str(T.parent)); import build                      # does build.py understand what was downloaded?
-        build.HERE = Path(out); (Path(out) / "corpus").mkdir(); (Path(out) / "corpus/laws.db").write_bytes((Path(out) / "laws.db").read_bytes())
+        build.HERE = Path(out); (Path(out) / "texts").mkdir(); (Path(out) / "texts/laws.db").write_bytes((Path(out) / "laws.db").read_bytes())
         laws = build.read_laws(); arts = list(build.articles(laws)); by = {(x["scope"], x["no"]): x for x in arts}
         check("build.py takes only the laws marked ok", list(laws), [1541])
         check("decree articles get their own negative IDs", [by["issuing_decree", n]["item"] for n in "12"], [-154101, -154102])

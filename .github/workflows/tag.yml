@@ -1,5 +1,5 @@
 # An AI drafts the topics, penalties and links of the laws that have none yet. Start it by hand: Actions > Tag > Run workflow.
-# Uses the same secret as the exam: LLM_API_KEY. The result is saved in facts/ for a person to review.
+# Uses the same secret as the exam: LLM_API_KEY. The result is saved in knowledge/facts/ for a person to review.
 name: Tag
 on:
   workflow_dispatch:
@@ -24,4 +24,4 @@ jobs:
       - if: always()
         run: |
           git config user.name "HS"; git config user.email "hudasaleh97188@users.noreply.github.com"
-          git add facts; git commit -qm "Draft topics by AI, not reviewed" && git pull -q --rebase && git push -q || echo "nothing new to save"
+          git add knowledge/facts; git commit -qm "Draft topics by AI, not reviewed" && git pull -q --rebase && git push -q || echo "nothing new to save"

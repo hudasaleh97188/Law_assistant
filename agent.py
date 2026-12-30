@@ -25,7 +25,7 @@ Laws loaded: {laws}
 HOW TO WORK
 - How many articles, or which articles, are about a subject: use `articles_about` with a topic from the list below. It gives the count and the complete list.
 - Penalties, dates, totals, definitions, links between laws: use `query`. Never count or add up yourself, and never count a subject with LIKE.
-- A situation described in everyday words: first decide which law and which topic it belongs to. Then use `articles_about` with the topic, or `search` inside that law, or both.
+- A situation described in everyday words: `search` in all laws first. If the results do not answer it, search again with the words a law would use, or inside one law, or look under a topic.
 - Before you say that the law does not contain something: use `check_every_article`.
 - When you have what you need, call `answer`. Cite the item_id of every article the answer rests on, with a quote copied word for word from its text.
   For a count or a complete list, put the item_ids in `counted` instead; they need no quotes.
@@ -54,7 +54,7 @@ DAY = {"type": "string", "description": "YYYY-MM-DD, only if the question is abo
 TOOLS = [
     tool("query", "Run one read-only SQL SELECT on the database.", sql=TEXT),
     tool("articles_about", "The complete list and the count of articles under a topic, with their item_ids. The topic must be a key from the list of topics.", topic=TEXT, date=DAY),
-    tool("search", "Find articles by meaning and by words. Returns the best few with their text. Not a complete list, so never count with it. Name the law whenever you know which one it is: similar articles of other laws hide the right one.", text=TEXT, law_id={"type": "integer", "description": "search inside this law only"}, date=DAY),
+    tool("search", "Find articles by meaning. Returns the best few with their text. Not a complete list, so never count with it. Leave law_id out at first: a wrong law hides the right article. Give it when the question names the law, or when the first results point to it.", text=TEXT, law_id={"type": "integer", "description": "search inside this law only"}, date=DAY),
     tool("check_every_article", "Read every article in force, one by one, for a subject. Slow. Use it before saying that something is not in the law.", subject=TEXT, law_id={"type": "integer", "description": "the law to read"}),
     tool("answer", "Give the final answer.", found={"type": "boolean", "description": "false if the law does not say or the text is not here"}, answer=TEXT,
          citations={"type": "array", "items": {"type": "object", "properties": {"item_id": {"type": "integer"}, "quote": TEXT}, "required": ["item_id", "quote"]}},
@@ -72,7 +72,7 @@ class Assistant:
         def tree(t, depth=0):
             for key, v in t.items(): yield f"{'  ' * depth}{key}: {v['ar']} / {v['en']}"; yield from tree(v.get("under", {}), depth + 1)
         self.system = PROMPT.format(today=date.today(), laws="; ".join(f"{t} {n}/{y} {ar} {en} (law_id {i})" for i, t, n, y, ar, en in laws),
-                                    topics="\n".join(tree(yaml.safe_load((HERE / "topics.yaml").read_text(encoding="utf-8")))))
+                                    topics="\n".join(tree(yaml.safe_load((HERE / "knowledge/topics.yaml").read_text(encoding="utf-8")))))
         self.encoder = None
 
     # ── The tools ──
@@ -101,7 +101,7 @@ class Assistant:
             from sentence_transformers import SentenceTransformer
             self.encoder = SentenceTransformer(os.environ.get("EMBED_MODEL", "BAAI/bge-m3"), model_kwargs={"dtype": "float16"})   # must be the model that made the stored vectors; half precision needs half the memory
         v = "[" + ",".join(f"{x:.6f}" for x in self.encoder.encode_query([text], normalize_embeddings=True)[0]) + "]"
-        rows = self.con.execute("""SELECT s.item_id, s.law_id, a.heading, a.body FROM search_articles(%s, %s::vector, 5, coalesce(%s::date, current_date), %s::int) s JOIN article a USING(item_id) ORDER BY s.place""", (text, v, date, law_id)).fetchall()
+        rows = self.con.execute("""SELECT s.item_id, s.law_id, a.heading, a.body FROM search_articles(%s, %s::vector, 10, coalesce(%s::date, current_date), %s::int) s JOIN article a USING(item_id) ORDER BY s.place""", (text, v, date, law_id)).fetchall()
         return "\n\n".join(f"item_id {i} | law_id {l} | {one_line(h)}\n{one_line(b)[:1500]}{' … (cut: read the rest with query)' if len(one_line(b)) > 1500 else ''}" for i, l, h, b in rows) or "Nothing found."
 
     def check_every_article(self, subject, law_id, **_):
