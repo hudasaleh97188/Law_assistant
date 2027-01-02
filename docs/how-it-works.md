@@ -1,5 +1,7 @@
 # How it works
 
+![From law text to a checked answer](pictures/7_architecture.png)
+
 ## One row per article
 
 ![One article in the database: its text and vector, then the dates, topic and fines that the ontology adds](pictures/2_one_article.png)

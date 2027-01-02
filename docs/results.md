@@ -14,6 +14,7 @@ python evals/score_lists.py --db "..."
 | Way of searching | First 5 | First 10 | First 20 |
 |---|---|---|---|
 | PostgreSQL's word search | 62 | 73 | 85 |
+| Hybrid: words and vectors blended by reciprocal rank fusion | 101 | 118 | 130 |
 | **Vectors, all laws together (plain RAG)** | **123** | **131** | **139** |
 | An AI picks one law, then vectors inside it | 116 | 118 | 127 |
 | An AI picks one or two topics, then vectors inside them | 79 | 84 | 85 |
@@ -21,7 +22,9 @@ python evals/score_lists.py --db "..."
 
 The AI picked the right law 133 times. With five results, picking the law first won 8 questions that plain vectors had missed and lost 15 that they had found. With ten results it won 2 and lost 15. The AI that picked was the same model that wrote the questions, in a separate conversation, and it saw only the names of the laws and topics.
 
-![Right article in the first five results: word search 62, vectors 123, an AI picks the law first 116](pictures/3_fair_test.png)
+![Right article in the first five results: word search 62, hybrid 101, vectors 123, an AI picks the law first 116](pictures/3_fair_test.png)
+
+Hybrid search takes the first 60 places of both lists, with equal weight and the usual constant of 60. The word list is much weaker, so it pulls wrong articles up. PostgreSQL's built-in word ranking is used; a stronger keyword engine or tuned weights could do better.
 
 The older set of 36 questions was written by the author of the topics. There, picking the law first is a little ahead: 32 against 29 with five results, 32 against 31 with ten, 33 against 34 with twenty.
 
